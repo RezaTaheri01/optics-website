@@ -54,6 +54,8 @@ INSTALLED_APPS = [
     "apps.quotes.apps.QuotesConfig",
     "apps.partnerships.apps.PartnershipsConfig",
     "apps.site_settings.apps.SiteSettingsConfig",
+    "apps.news.apps.NewsConfig",
+    "apps.newsletter.apps.NewsletterConfig",
 ]
 
 MIDDLEWARE = [
