@@ -29,6 +29,7 @@ The referenced websites are inspiration sources for information architecture, UX
 
 Phase 0 is complete.
 Phase 1 is complete.
+Phase 2 is complete.
 
 Next:
-`02-postgresql.md`
+`03-multilingual.md`

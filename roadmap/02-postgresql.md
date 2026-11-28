@@ -7,17 +7,17 @@ Replace SQLite with PostgreSQL for development and production consistency.
 No direct visual inspiration. This is infrastructure.
 
 ## Tasks
-- [ ] Install PostgreSQL on Windows 11.
-- [ ] Create database.
-- [ ] Create dedicated development database user.
-- [ ] Store credentials in `.env`.
-- [ ] Configure Django PostgreSQL backend.
-- [ ] Run migrations.
-- [ ] Create superuser.
-- [ ] Verify Wagtail admin.
-- [ ] Test create/update/delete through ORM.
-- [ ] Add indexes where justified.
-- [ ] Document database setup.
+- [x] Install PostgreSQL on Windows 11.
+- [x] Create database.
+- [x] Create dedicated development database user.
+- [x] Store credentials in `.env`.
+- [x] Configure Django PostgreSQL backend.
+- [x] Run migrations.
+- [x] Create superuser.
+- [x] Verify Wagtail admin.
+- [x] Test create/update/delete through ORM.
+- [x] Add indexes where justified.
+- [x] Document database setup.
 
 ## Recommended environment variables
 ```text
