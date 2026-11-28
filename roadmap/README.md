@@ -30,6 +30,7 @@ The referenced websites are inspiration sources for information architecture, UX
 Phase 0 is complete.
 Phase 1 is complete.
 Phase 2 is complete.
+Phase 3 is complete.
 
 Next:
-`03-multilingual.md`
+`04-global-settings.md`

@@ -1,7 +1,7 @@
-{% load static wagtailcore_tags wagtailuserbar %}
+{% load static wagtailcore_tags wagtailuserbar i18n %}
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ request.LANGUAGE_CODE }}" dir="{% if request.LANGUAGE_CODE == 'fa' %}rtl{% else %}ltr{% endif %}">
     <head>
         <meta charset="utf-8" />
         <title>
@@ -33,6 +33,20 @@
 
     <body class="{% block body_class %}{% endblock %}">
         {% wagtailuserbar %}
+
+        <header class="site-header">
+            <nav class="language-switcher" aria-label="{% trans 'Language selection' %}">
+                {% if page %}
+                    {% for translation in page.get_translations.live %}
+                        {% if translation.locale.language_code == 'en' %}
+                            <a href="{% pageurl translation %}" lang="en">EN</a>
+                        {% elif translation.locale.language_code == 'fa' %}
+                            <a href="{% pageurl translation %}" lang="fa">فارسی</a>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            </nav>
+        </header>
 
         {% block content %}{% endblock %}
 
