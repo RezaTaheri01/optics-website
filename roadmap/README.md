@@ -28,6 +28,7 @@ The referenced websites are inspiration sources for information architecture, UX
 ## Current status
 
 Phase 0 is complete.
+Phase 1 is complete.
 
 Next:
-`01-project-architecture.md`
+`02-postgresql.md`

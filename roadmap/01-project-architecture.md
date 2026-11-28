@@ -38,22 +38,22 @@ optics-website/
 ```
 
 ## Tasks
-- [ ] Create application directories/apps.
-- [ ] Split settings into base/development/production.
-- [ ] Add environment-variable configuration.
-- [ ] Configure `SECRET_KEY`.
-- [ ] Configure `DEBUG`.
-- [ ] Configure `ALLOWED_HOSTS`.
-- [ ] Configure timezone.
-- [ ] Configure static/media paths.
-- [ ] Configure templates.
-- [ ] Configure Wagtail admin URLs.
-- [ ] Preserve the working Wagtail home/admin.
-- [ ] Add `.env.example` without secrets.
-- [ ] Verify `python manage.py check`.
-- [ ] Verify migrations.
-- [ ] Verify admin.
-- [ ] Verify frontend.
+- [x] Create application directories/apps.
+- [x] Split settings into base/development/production.
+- [x] Add environment-variable configuration.
+- [x] Configure `SECRET_KEY`.
+- [x] Configure `DEBUG`.
+- [x] Configure `ALLOWED_HOSTS`.
+- [x] Configure timezone.
+- [x] Configure static/media paths.
+- [x] Configure templates.
+- [x] Configure Wagtail admin URLs.
+- [x] Preserve the working Wagtail home/admin.
+- [x] Add `.env.example` without secrets.
+- [x] Verify `python manage.py check`.
+- [x] Verify migrations.
+- [x] Verify admin.
+- [x] Verify frontend.
 
 ## Architecture rules
 1. Do not create one Django app per model.
