@@ -1,0 +1,33 @@
+# Optics Website Roadmap
+
+This folder contains the implementation roadmap for the multilingual industrial optics catalog.
+
+## Inspiration map
+
+| Area | Primary inspiration | Secondary |
+|---|---|---|
+| Homepage | phy-labs | Veerayco, Thorlabs |
+| Product catalog | Thorlabs | phy-labs |
+| Product detail | Thorlabs | phy-labs |
+| Technical specifications | Thorlabs | phy-labs |
+| Product documents | Thorlabs | phy-labs |
+| About Us | Veerayco | phy-labs |
+| Contact | Veerayco | Thorlabs |
+| Successful Partnerships | Veerayco | phy-labs |
+| Corporate trust | Veerayco | — |
+| Catalog navigation | Thorlabs | phy-labs |
+| Quote workflow | Thorlabs | Veerayco |
+| Visual/industrial mood | phy-labs | Thorlabs |
+| Admin/content architecture | Wagtail conventions | — |
+| Accessibility | WCAG | — |
+| Security | Django/Wagtail best practices | — |
+
+## Important
+The referenced websites are inspiration sources for information architecture, UX patterns, and visual direction. Do not copy proprietary text, images, logos, trademarks, or exact layouts.
+
+## Current status
+
+Phase 0 is complete.
+
+Next:
+`01-project-architecture.md`
