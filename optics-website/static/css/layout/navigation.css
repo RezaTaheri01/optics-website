@@ -1,56 +1,7 @@
-
-/* Main navigation */
-.main-navigation {
-    display: flex;
-    align-items: center;
-}
-
-/* Navigation list */
-.navigation-list {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--spacing-lg);
-}
-
-/* Navigation items */
-.navigation-item {
-    position: relative;
-}
-
-/* Navigation links */
-.navigation-item a {
-    display: inline-flex;
-    align-items: center;
-    padding-block: var(--spacing-sm);
-    color: var(--color-text);
-    font-size: 0.95rem;
-    font-weight: 600;
-    transition: color var(--transition-fast);
-}
-
-/* Hover and active states */
-.navigation-item a:hover,
-.navigation-item a.active {
-    color: var(--color-secondary);
-}
-
-/* Current page indicator */
-.navigation-item a[aria-current="page"] {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-}
-
-/* Responsive navigation */
-@media (max-width: 768px) {
-    .main-navigation {
-        order: 3;
-        width: 100%;
-    }
-
-    .navigation-list {
-        width: 100%;
-        justify-content: flex-start;
-        gap: var(--spacing-md);
-    }
-}
+/* Compact navigation with predictable wrapping */
+.main-navigation { min-width: 0; }
+.navigation-list { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .35rem clamp(.8rem, 1.7vw, 1.5rem); }
+.navigation-item a { display: inline-flex; align-items: center; padding: .55rem 0; color: #435d70; font-size: .9rem; font-weight: 500; line-height: 1.4; border-bottom: 2px solid transparent; transition: color .18s ease, border-color .18s ease; }
+.navigation-item a:hover, .navigation-item a.active, .navigation-item a[aria-current="page"] { color: #17608d; border-bottom-color: #17608d; }
+@media (max-width: 900px) { .navigation-list { justify-content: flex-start; gap: .25rem 1.1rem; } }
+@media (max-width: 560px) { .navigation-list { gap: .15rem .9rem; } .navigation-item a { padding-block: .4rem; font-size: .85rem; } }

@@ -192,6 +192,26 @@
     {% endif %}
 
 
+    {# Temporary footer preview when the site settings have not been filled yet #}
+    {% if not site_settings.company_name_en and not site_settings.company_name_fa and not site_settings.legal_name_en and not site_settings.legal_name_fa and not site_settings.footer_description_en and not site_settings.footer_description_fa and not site_settings.mobile_phone and not site_settings.telephone and not site_settings.email and not site_settings.footer_links and not site_settings.social_links %}
+        <section class="footer-company">
+            <h2>Physics Optics</h2>
+            <p>Optical solutions, precision, and innovation.</p>
+        </section>
+        <section class="footer-contact">
+            <h2>Contact</h2>
+            <p>Contact details will be added here.</p>
+        </section>
+        <nav class="footer-links" aria-label="Footer navigation">
+            <h2>Explore</h2>
+            <ul>
+                <li><a href="#">About</a></li>
+                <li><a href="#">Products</a></li>
+                <li><a href="#">Services</a></li>
+            </ul>
+        </nav>
+    {% endif %}
+
     {# Copyright #}
     {% if site_settings.copyright_en or site_settings.copyright_fa %}
 

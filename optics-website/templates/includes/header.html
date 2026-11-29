@@ -29,6 +29,15 @@
 
     {% endwith %}
 
+    {% if not site_settings.logo and not site_settings.company_name_en and not site_settings.company_name_fa and not site_settings.legal_name_en and not site_settings.legal_name_fa %}
+        <div class="header-brand header-brand-placeholder">
+            <a href="/{{ request.LANGUAGE_CODE }}/" aria-label="Physics Optics home">
+                <span class="brand-mark" aria-hidden="true">PO</span>
+                <span class="brand-name">Physics Optics</span>
+            </a>
+        </div>
+    {% endif %}
+
 
     {# Main navigation #}
     <nav class="main-navigation" aria-label="{% trans 'Main navigation' %}">
@@ -68,6 +77,11 @@
 
                 {% endif %}
 
+            {% empty %}
+                <li class="navigation-item"><a href="#">Home</a></li>
+                <li class="navigation-item"><a href="#">About</a></li>
+                <li class="navigation-item"><a href="#">Products</a></li>
+                <li class="navigation-item"><a href="#">Contact</a></li>
             {% endfor %}
 
         </ul>
