@@ -1,0 +1,248 @@
+
+{% load wagtailimages_tags i18n %}
+
+<footer class="site-footer">
+
+    {# Company information #}
+    {% with company_name_en=site_settings.company_name_en|default:site_settings.legal_name_en company_name_fa=site_settings.company_name_fa|default:site_settings.legal_name_fa %}
+
+        {% if company_name_en or company_name_fa or site_settings.footer_description_en or site_settings.footer_description_fa %}
+
+            <section class="footer-company" aria-label="{% trans 'Company information' %}">
+
+                {% if request.LANGUAGE_CODE == "fa" %}
+
+                    {% if company_name_fa or company_name_en %}
+                        <h2>{{ company_name_fa|default:company_name_en }}</h2>
+                    {% endif %}
+
+                    {% if site_settings.footer_description_fa or site_settings.footer_description_en %}
+                        <p>
+                            {{ site_settings.footer_description_fa|default:site_settings.footer_description_en }}
+                        </p>
+                    {% endif %}
+
+                {% else %}
+
+                    {% if company_name_en or company_name_fa %}
+                        <h2>{{ company_name_en|default:company_name_fa }}</h2>
+                    {% endif %}
+
+                    {% if site_settings.footer_description_en or site_settings.footer_description_fa %}
+                        <p>
+                            {{ site_settings.footer_description_en|default:site_settings.footer_description_fa }}
+                        </p>
+                    {% endif %}
+
+                {% endif %}
+
+            </section>
+
+        {% endif %}
+
+    {% endwith %}
+
+
+    {# Contact information #}
+    {% if site_settings.mobile_phone or site_settings.telephone or site_settings.email or site_settings.address_en or site_settings.address_fa %}
+
+        <section class="footer-contact" aria-labelledby="footer-contact-heading">
+
+            <h2 id="footer-contact-heading">
+                {% trans "Contact Information" %}
+            </h2>
+
+            {% if site_settings.mobile_phone %}
+                <p>
+                    <span>{% trans "Mobile" %}:</span>
+
+                    <a href="tel:{{ site_settings.mobile_phone|urlencode }}">
+                        {{ site_settings.mobile_phone }}
+                    </a>
+                </p>
+            {% endif %}
+
+            {% if site_settings.telephone %}
+                <p>
+                    <span>{% trans "Telephone" %}:</span>
+
+                    <a href="tel:{{ site_settings.telephone|urlencode }}">
+                        {{ site_settings.telephone }}
+                    </a>
+                </p>
+            {% endif %}
+
+            {% if site_settings.email %}
+                <p>
+                    <span>{% trans "Email" %}:</span>
+
+                    <a href="mailto:{{ site_settings.email }}">
+                        {{ site_settings.email }}
+                    </a>
+                </p>
+            {% endif %}
+
+            {% if request.LANGUAGE_CODE == "fa" %}
+
+                {% if site_settings.address_fa or site_settings.address_en %}
+                    <address>
+                        {{ site_settings.address_fa|default:site_settings.address_en }}
+                    </address>
+                {% endif %}
+
+            {% else %}
+
+                {% if site_settings.address_en or site_settings.address_fa %}
+                    <address>
+                        {{ site_settings.address_en|default:site_settings.address_fa }}
+                    </address>
+                {% endif %}
+
+            {% endif %}
+
+            {# Working hours #}
+            {% if request.LANGUAGE_CODE == "fa" %}
+
+                {% if site_settings.working_hours_fa or site_settings.working_hours_en %}
+                    <p>
+                        <span>{% trans "Working Hours" %}:</span>
+                        {{ site_settings.working_hours_fa|default:site_settings.working_hours_en }}
+                    </p>
+                {% endif %}
+
+            {% else %}
+
+                {% if site_settings.working_hours_en or site_settings.working_hours_fa %}
+                    <p>
+                        <span>{% trans "Working Hours" %}:</span>
+                        {{ site_settings.working_hours_en|default:site_settings.working_hours_fa }}
+                    </p>
+                {% endif %}
+
+            {% endif %}
+
+            {# Map location #}
+            {% if site_settings.latitude != None and site_settings.longitude != None %}
+
+                <p>
+                    <a
+                        href="https://www.google.com/maps/search/?api=1&amp;query={{ site_settings.latitude }},{{ site_settings.longitude }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        {% trans "View on Map" %}
+                    </a>
+                </p>
+
+            {% endif %}
+
+        </section>
+
+    {% endif %}
+
+
+    {# Footer navigation #}
+    {% if site_settings.footer_links %}
+
+        <nav class="footer-links" aria-label="{% trans 'Footer navigation' %}">
+
+            <h2>{% trans "Quick Links" %}</h2>
+
+            <ul>
+
+                {% for link in site_settings.footer_links %}
+
+                    {% if link.value.url and link.value.label_en or link.value.label_fa %}
+
+                        <li>
+                            <a href="{{ link.value.url }}">
+
+                                {% if request.LANGUAGE_CODE == "fa" %}
+                                    {{ link.value.label_fa|default:link.value.label_en }}
+                                {% else %}
+                                    {{ link.value.label_en|default:link.value.label_fa }}
+                                {% endif %}
+
+                            </a>
+                        </li>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            </ul>
+
+        </nav>
+
+    {% endif %}
+
+
+    {# Social media #}
+    {% if site_settings.social_links %}
+
+        <section class="footer-social" aria-labelledby="footer-social-heading">
+
+            <h2 id="footer-social-heading">
+                {% trans "Follow Us" %}
+            </h2>
+
+            <ul>
+
+                {% for social in site_settings.social_links %}
+
+                    {% with label=social.value.label_en|default:social.value.label_fa|default:social.value.icon_name %}
+
+                        {% if social.value.url and label %}
+
+                            <li>
+
+                                <a
+                                    href="{{ social.value.url }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="{{ label }}"
+                                >
+
+                                    {% if social.value.custom_icon %}
+
+                                        {% image social.value.custom_icon width-32 alt="" %}
+
+                                    {% else %}
+
+                                        {{ label }}
+
+                                    {% endif %}
+
+                                </a>
+
+                            </li>
+
+                        {% endif %}
+
+                    {% endwith %}
+
+                {% endfor %}
+
+            </ul>
+
+        </section>
+
+    {% endif %}
+
+
+    {# Copyright #}
+    {% if site_settings.copyright_en or site_settings.copyright_fa %}
+
+        <div class="footer-copyright">
+
+            {% if request.LANGUAGE_CODE == "fa" %}
+                {{ site_settings.copyright_fa|default:site_settings.copyright_en }}
+            {% else %}
+                {{ site_settings.copyright_en|default:site_settings.copyright_fa }}
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</footer>

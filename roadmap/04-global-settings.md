@@ -38,13 +38,13 @@ Centralize company-wide configuration in Wagtail.
 - Copyright
 
 ## Tasks
-- [ ] Create Wagtail settings models.
-- [ ] Register settings.
-- [ ] Add admin panels.
-- [ ] Make relevant fields translatable where appropriate.
-- [ ] Expose settings through templates.
-- [ ] Build global header/footer partials.
-- [ ] Test settings in both locales.
+- [x] Create Wagtail settings models.
+- [x] Register settings.
+- [x] Add admin panels.
+- [x] Make relevant fields translatable where appropriate.
+- [x] Expose settings through templates.
+- [x] Build global header/footer partials.
+- [x] Test settings in both locales.
 
 ## Rule
 Do not duplicate global company data across individual pages.

@@ -1,0 +1,77 @@
+
+{% load static wagtailcore_tags wagtailimages_tags i18n %}
+
+<header class="site-header">
+
+    {# Company branding #}
+    {% with company_name_en=site_settings.company_name_en|default:site_settings.legal_name_en company_name_fa=site_settings.company_name_fa|default:site_settings.legal_name_fa %}
+
+        {% if site_settings.logo or company_name_en or company_name_fa %}
+            <div class="header-brand">
+
+                <a
+                    href="/"
+                    aria-label="{% if request.LANGUAGE_CODE == 'fa' %}{{ company_name_fa|default:company_name_en }}{% else %}{{ company_name_en|default:company_name_fa }}{% endif %}"
+                >
+
+                    {% if site_settings.logo %}
+                        {% image site_settings.logo width-180 alt="" %}
+                    {% elif request.LANGUAGE_CODE == "fa" %}
+                        {{ company_name_fa|default:company_name_en }}
+                    {% else %}
+                        {{ company_name_en|default:company_name_fa }}
+                    {% endif %}
+
+                </a>
+
+            </div>
+        {% endif %}
+
+    {% endwith %}
+
+
+    {# Main navigation placeholder #}
+    <nav class="main-navigation" aria-label="{% trans 'Main navigation' %}">
+        {% block main_navigation %}
+        {% endblock %}
+    </nav>
+
+
+    {# Language switcher #}
+    <nav class="language-switcher" aria-label="{% trans 'Language selection' %}">
+
+        {% if page %}
+
+            {% for translation in page.get_translations.live %}
+
+                {% if translation.locale.language_code == "en" %}
+
+                    <a
+                        href="{% pageurl translation %}"
+                        lang="en"
+                        hreflang="en"
+                        {% if request.LANGUAGE_CODE == "en" %}aria-current="page"{% endif %}
+                    >
+                        EN
+                    </a>
+
+                {% elif translation.locale.language_code == "fa" %}
+
+                    <a
+                        href="{% pageurl translation %}"
+                        lang="fa"
+                        hreflang="fa"
+                        {% if request.LANGUAGE_CODE == "fa" %}aria-current="page"{% endif %}
+                    >
+                        فارسی
+                    </a>
+
+                {% endif %}
+
+            {% endfor %}
+
+        {% endif %}
+
+    </nav>
+
+</header>
