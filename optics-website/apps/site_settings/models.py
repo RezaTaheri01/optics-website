@@ -1,18 +1,23 @@
-
 from django.db import models
 
+from wagtail import blocks
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
 from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
 from wagtail.fields import StreamField
 from wagtail.images import get_image_model_string
 from wagtail.images.blocks import ImageChooserBlock
-from wagtail import blocks
+from wagtail.blocks import StructBlockValidationError
+from django.core.exceptions import ValidationError
+
+
+# ==================================================
+# Reusable Blocks
+# ==================================================
 
 
 class SocialLinkBlock(blocks.StructBlock):
     label_en = blocks.CharBlock(
         max_length=100,
-        required=True,
         label="English Label",
     )
 
@@ -23,26 +28,24 @@ class SocialLinkBlock(blocks.StructBlock):
     )
 
     url = blocks.URLBlock(
-        required=True,
         label="Social Profile URL",
     )
 
     icon_name = blocks.CharBlock(
         max_length=100,
         required=False,
-        help_text="Icon identifier, for example: linkedin, instagram, telegram.",
+        help_text="Example: linkedin, instagram, telegram.",
     )
 
     custom_icon = ImageChooserBlock(
         required=False,
-        help_text="Optional uploaded custom icon. Takes priority over the icon identifier.",
+        help_text="Optional custom icon. Takes priority over icon identifier.",
     )
 
 
 class FooterLinkBlock(blocks.StructBlock):
     label_en = blocks.CharBlock(
         max_length=100,
-        required=True,
         label="English Label",
     )
 
@@ -52,15 +55,122 @@ class FooterLinkBlock(blocks.StructBlock):
         label="Persian Label",
     )
 
-    url = blocks.URLBlock(
-        required=True,
-        label="Link URL",
+    page = blocks.PageChooserBlock(
+        required=False,
+        label="Internal Page",
     )
+
+    url = blocks.URLBlock(
+        required=False,
+        label="External URL",
+    )
+
+    enabled = blocks.BooleanBlock(
+        required=False,
+        default=True,
+    )
+
+    def clean(self, value):
+        cleaned_data = super().clean(value)
+
+        page = cleaned_data.get("page")
+        url = cleaned_data.get("url")
+
+        if page and url:
+            raise StructBlockValidationError(
+                block_errors={
+                    "page": ValidationError(
+                        "Choose either an internal page or an external URL, not both."
+                    ),
+                    "url": ValidationError(
+                        "Choose either an internal page or an external URL, not both."
+                    ),
+                }
+            )
+
+        if not page and not url:
+            raise StructBlockValidationError(
+                block_errors={
+                    "page": ValidationError(
+                        "Choose an internal page or provide an external URL."
+                    ),
+                }
+            )
+
+        return cleaned_data
+
+
+class NavigationItemBlock(blocks.StructBlock):
+    """
+    Generic navigation item.
+
+    Products is intentionally excluded because its menu
+    will be generated from the catalog Category model.
+    """
+
+    def clean(self, value):
+        cleaned_data = super().clean(value)
+
+        page = cleaned_data.get("page")
+        url = cleaned_data.get("url")
+
+        if page and url:
+            raise StructBlockValidationError(
+                block_errors={
+                    "page": ValidationError(
+                        "Choose either an internal page or an external URL, not both."
+                    ),
+                    "url": ValidationError(
+                        "Choose either an internal page or an external URL, not both."
+                    ),
+                }
+            )
+
+        if not page and not url:
+            raise StructBlockValidationError(
+                block_errors={
+                    "page": ValidationError(
+                        "Choose an internal page or provide an external URL."
+                    ),
+                }
+            )
+
+        return cleaned_data
+
+    label_en = blocks.CharBlock(
+        max_length=100,
+        label="English Label",
+    )
+
+    label_fa = blocks.CharBlock(
+        max_length=100,
+        required=False,
+        label="Persian Label",
+    )
+
+    page = blocks.PageChooserBlock(
+        required=False,
+        label="Internal Page",
+    )
+
+    url = blocks.URLBlock(
+        required=False,
+        label="External URL",
+    )
+
+    enabled = blocks.BooleanBlock(
+        required=False,
+        default=True,
+    )
+
+
+# ==================================================
+# Site Settings
+# ==================================================
 
 
 @register_setting
 class SiteSettings(BaseSiteSetting):
-
     # --------------------------------------------------
     # Company Information
     # --------------------------------------------------
@@ -94,17 +204,8 @@ class SiteSettings(BaseSiteSetting):
     # Contact Information
     # --------------------------------------------------
 
-    mobile_phone = models.CharField(
-        max_length=50,
-        blank=True,
-        help_text="Mobile phone number, preferably with international country code.",
-    )
-
-    telephone = models.CharField(
-        max_length=50,
-        blank=True,
-        help_text="Fixed-line telephone number.",
-    )
+    mobile_phone = models.CharField(max_length=50, blank=True)
+    telephone = models.CharField(max_length=50, blank=True)
 
     email = models.EmailField(blank=True)
     quotation_email = models.EmailField(blank=True)
@@ -138,6 +239,19 @@ class SiteSettings(BaseSiteSetting):
             ("social_link", SocialLinkBlock()),
         ],
         blank=True,
+        use_json_field=True,
+    )
+
+    # --------------------------------------------------
+    # Main Navigation
+    # --------------------------------------------------
+
+    main_navigation = StreamField(
+        [
+            ("navigation_item", NavigationItemBlock()),
+        ],
+        blank=True,
+        use_json_field=True,
     )
 
     # --------------------------------------------------
@@ -170,6 +284,7 @@ class SiteSettings(BaseSiteSetting):
             ("footer_link", FooterLinkBlock()),
         ],
         blank=True,
+        use_json_field=True,
     )
 
     copyright_en = models.CharField(max_length=255, blank=True)
@@ -193,7 +308,6 @@ class SiteSettings(BaseSiteSetting):
             ],
             heading="Company Information",
         ),
-
         MultiFieldPanel(
             [
                 FieldPanel("mobile_phone"),
@@ -209,14 +323,18 @@ class SiteSettings(BaseSiteSetting):
             ],
             heading="Contact Information",
         ),
-
         MultiFieldPanel(
             [
                 FieldPanel("social_links"),
             ],
             heading="Social Media",
         ),
-
+        MultiFieldPanel(
+            [
+                FieldPanel("main_navigation"),
+            ],
+            heading="Main Navigation",
+        ),
         MultiFieldPanel(
             [
                 FieldPanel("seo_title_en"),
@@ -227,7 +345,6 @@ class SiteSettings(BaseSiteSetting):
             ],
             heading="Default SEO",
         ),
-
         MultiFieldPanel(
             [
                 FieldPanel("footer_description_en"),

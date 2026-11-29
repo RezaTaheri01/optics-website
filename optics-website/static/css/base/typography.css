@@ -1,0 +1,34 @@
+
+/* Base typography */
+body {
+    font-family: var(--font-family-en);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-base);
+    color: var(--color-text);
+    background-color: var(--color-background);
+}
+
+/* Language-specific typography */
+html[lang="en"] body {
+    font-family: var(--font-family-en);
+}
+
+html[lang="fa"] body {
+    font-family: var(--font-family-fa);
+}
+
+/* Headings */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+/* Paragraphs */
+p {
+    line-height: var(--line-height-base);
+}

@@ -2,11 +2,11 @@
 
 ## Goal
 
-Build the website's page hierarchy, reusable page types, and navigation architecture using Wagtail.
+Establish the website's page hierarchy, reusable page types, and navigation architecture using Wagtail.
 
-The objective is to allow administrators to create, edit, organize, translate, and manage website pages through Wagtail Admin without developer assistance.
+The objective is to allow administrators to create, edit, organize, translate, and manage website pages through Wagtail Admin.
 
-The architecture must support the company's bilingual English/Persian website and integrate with future product, service, quotation, newsletter, and news applications.
+The architecture supports the company's bilingual English/Persian website and provides integration points for future product, service, quotation, newsletter, and news applications.
 
 ## Inspiration
 
@@ -14,61 +14,120 @@ The architecture must support the company's bilingual English/Persian website an
 - **phy-labs:** Homepage structure, product-oriented entry points, and industrial optics presentation.
 - **Thorlabs:** Product navigation, technical information hierarchy, and clear global navigation.
 
+---
+
 ## 1. Main Header Navigation
 
-The website must include the following main navigation items:
+The website uses the following main navigation items:
 
-| Order | Persian | English | URL / Destination |
+| Order | Persian | English | Destination |
 |---|---|---|---|
-| 1 | خانه | Home | `/en/` or `/fa/` |
-| 2 | محصولات | Products | Products index |
-| 3 | خدمات | Services | Services page |
-| 4 | سفارشات | Orders / Request a Quote | Quotation page |
-| 5 | خبرنامه | Newsletter | Newsletter page |
-| 6 | درباره ما | About Us | About page |
-| 7 | تماس با ما | Contact Us | Contact page |
+| 1 | خانه | Home | Localized HomePage |
+| 2 | محصولات | Products | Future Products index |
+| 3 | خدمات | Services | ServicesPage |
+| 4 | سفارشات | Request a Quote | Future QuotePage |
+| 5 | خبرنامه | Newsletter | Future NewsletterPage |
+| 6 | درباره ما | About Us | AboutPage |
+| 7 | تماس با ما | Contact Us | ContactPage |
 
-### Navigation Requirements
+### Navigation implementation
 
-- Navigation must be manageable through Wagtail Admin.
-- Administrators must be able to add, edit, remove, reorder, and enable/disable navigation items.
-- Navigation labels must support English and Persian.
-- Navigation links must support internal pages and external URLs.
-- Navigation must support optional dropdown/submenu items.
-- The active page should be visually identifiable.
-- Navigation must work correctly in both LTR and RTL layouts.
-- Header navigation must be reusable across all website pages.
+The main navigation is managed through Wagtail Global Site Settings.
+
+`NavigationItemBlock` supports:
+
+- English and Persian labels.
+- Internal Wagtail page selection.
+- External URL selection.
+- Enable/disable control.
+- Ordering through StreamField.
+- Validation requiring exactly one destination.
+
+The header template supports:
+
+- Localized navigation labels.
+- Internal and external links.
+- Disabled-item filtering.
+- Active-page indication.
+- English/Persian language switching.
+- Localized homepage logo link.
+
+### Products dropdown
+
+Products is intentionally excluded from the generic `NavigationItemBlock`.
+
+Its dropdown will be generated dynamically from the Catalog application's `Category` model in Phase 07.
+
+Expected structure:
+
+```text
+Products
+├── Category A
+│   ├── Subcategory A1
+│   └── Subcategory A2
+└── Category B
+    ├── Subcategory B1
+    └── Subcategory B2
+```
+
+Only categories and subcategories will appear in the dropdown, not individual products.
+
+Services remains a simple navigation link without a dropdown.
+
+### Navigation limitations and future improvements
+
+- Products dropdown implementation is deferred to Phase 07.
+- Active-page indication currently identifies the exact linked page, not its parent when viewing nested pages.
+- More advanced dropdown and responsive navigation behavior can be refined in later UI phases.
+
+---
 
 ## 2. Page Types
 
 ### HomePage
 
-Purpose: Main company landing page.
+**Purpose:** Main company landing page.
+
+The existing HomePage model and migration history are preserved.
 
 Responsibilities:
+
 - Serve as the main entry point.
 - Present the company and its core offerings.
 - Provide entry points to products, services, quotations, and news.
 - Display selected content from other website sections.
 
-Only one HomePage should exist per language/site hierarchy.
+The actual homepage content and StreamField sections will be implemented in Phases 06 and 14.
 
 ### StandardPage
 
-Purpose: Reusable general-purpose content page.
+**Purpose:** Reusable general-purpose content page.
+
+Implemented using `pages.StandardPage`.
+
+Current StreamField blocks:
+
+- Heading (`CharBlock`)
+- Paragraph (`RichTextBlock`)
 
 Responsibilities:
+
 - Support ordinary company content.
-- Support rich text and structured content.
-- Include SEO fields.
+- Allow editors to add heading and paragraph blocks.
 - Support Wagtail localization.
-- Be reusable for future informational pages.
+- Allow nested StandardPage children.
+- Provide a reusable foundation for future informational pages.
+
+Additional content blocks will be introduced in Phase 06.
 
 ### AboutPage
 
-Purpose: Present the company.
+**Purpose:** Present the company.
 
-Suggested content:
+Implemented as a dedicated Wagtail page type.
+
+Suggested future content:
+
 - Company introduction.
 - Company history.
 - Mission and vision.
@@ -77,108 +136,101 @@ Suggested content:
 - Partnerships.
 - Company image gallery.
 
+Detailed content implementation belongs to Phase 15.
+
 ### ContactPage
 
-Purpose: Provide company contact information.
+**Purpose:** Provide company contact information.
 
-Suggested content:
+Implemented as a dedicated Wagtail page type.
+
+Future content and functionality:
+
 - Contact details.
 - Physical address.
 - Telephone and email.
 - Working hours.
 - Map and geographic location.
-- Contact form integration point.
+- Contact form integration.
 
 Global company information must be retrieved from Global Site Settings rather than duplicated unnecessarily.
 
+Contact functionality belongs to Phase 17.
+
 ### ServicesPage
 
-Purpose: Present the company's services.
+**Purpose:** Present the company's services.
 
-Responsibilities:
-- Introduce available services.
-- Explain technical capabilities.
-- Support images and structured content.
-- Provide quotation/contact calls to action.
+Implemented as a dedicated Wagtail page type.
 
-### ProductsPage
+Future content:
 
-Purpose: Provide the product catalog entry point.
+- Service introductions.
+- Technical capabilities.
+- Images and structured content.
+- Quotation and contact calls to action.
 
-Responsibilities:
-- Integrate with the future Catalog application.
-- Display product categories.
-- Provide product discovery and navigation.
-- Link to individual product pages.
+Detailed service content can be developed using the reusable blocks introduced in Phase 06.
 
-Do not implement the product catalog or product models in this phase.
+### Future page integration points
 
-### QuotePage
+The following page types are planned but are not implemented in Phase 05:
 
-Purpose: Provide the quotation/request workflow entry point.
+| Page type | Purpose | Planned integration |
+|---|---|---|
+| ProductsPage | Product catalog entry point | Catalog, Phases 07–12 |
+| QuotePage | Quotation request entry point | Quotes, Phase 18 |
+| NewsletterPage | Newsletter subscription entry point | Newsletter, Phase 15A |
+| NewsIndexPage | News and articles entry point | News, Phase 15A |
 
-Responsibilities:
-- Provide access to the quotation request form.
-- Explain the quotation process.
-- Integrate with the future Quotes application.
+These page types must be implemented alongside their corresponding application functionality, rather than creating premature placeholder models.
 
-Do not implement quotation processing in this phase.
+---
 
-### NewsletterPage
+## 3. Page Hierarchy
 
-Purpose: Provide the newsletter subscription entry point.
-
-Responsibilities:
-- Explain the newsletter.
-- Provide an email subscription form integration point.
-- Integrate with the future Newsletter application.
-
-Do not implement subscription processing in this phase.
-
-### NewsIndexPage
-
-Purpose: Provide the news and articles entry point.
-
-Responsibilities:
-- Display published news and articles.
-- Provide access to individual articles.
-- Integrate with the future News application.
-
-Do not implement news models or article functionality in this phase.
-
-## 3. Suggested Page Hierarchy
+The implemented page restrictions are:
 
 ```text
 Root
 │
 ├── HomePage (English)
 │   ├── AboutPage
-│   ├── ProductsPage
+│   │   └── StandardPage
 │   ├── ServicesPage
-│   ├── QuotePage
-│   ├── NewsletterPage
-│   ├── NewsIndexPage
-│   └── ContactPage
+│   │   └── StandardPage
+│   ├── ContactPage
+│   │   └── StandardPage
+│   └── StandardPage
+│       └── StandardPage
 │
 └── HomePage (Persian)
-    ├── AboutPage
-    ├── ProductsPage
-    ├── ServicesPage
-    ├── QuotePage
-    ├── NewsletterPage
-    ├── NewsIndexPage
-    └── ContactPage
+    └── Equivalent translated page hierarchy
 ```
 
-English and Persian pages must use Wagtail's native localization and translation relationships.
+### Page restrictions
 
-The actual Wagtail tree and locale root configuration must be compatible with the existing Phase 03 multilingual implementation.
+`StandardPage` can be created under:
+
+- HomePage
+- StandardPage
+- AboutPage
+- ServicesPage
+- ContactPage
+
+`AboutPage`, `ServicesPage`, and `ContactPage` can be created under HomePage.
+
+These three specialized page types allow StandardPage children.
+
+English and Persian pages use Wagtail's native localization and translation relationships.
+
+Separate English and Persian model classes or template files are not required.
+
+---
 
 ## 4. Homepage Content Sections
 
-The HomePage must be designed to support the following content sections.
-
-Actual section implementation and visual design will be completed in Phase 06 and Phase 14.
+The HomePage will eventually support:
 
 1. Hero / Main Banner
 2. Featured Products
@@ -191,67 +243,117 @@ Actual section implementation and visual design will be completed in Phase 06 an
 9. Contact Information / Contact CTA
 10. Request a Quote CTA
 
+Actual section implementation and visual design will be completed in Phases 06 and 14.
+
 Homepage sections should link to their corresponding dedicated pages.
+
+---
 
 ## 5. Header and Footer Navigation Management
 
 ### Header
 
+Implemented through Global Site Settings.
+
+Supported features:
+
 - Wagtail-managed navigation.
 - Bilingual labels.
 - Internal and external links.
-- Optional dropdown menus.
 - Custom ordering.
 - Enable/disable individual items.
-- Active page indication.
-- Responsive navigation integration point.
+- Active-page indication.
+- Language switching.
+- Responsive header layout.
+
+Products dropdown will be implemented separately using catalog categories.
 
 ### Footer
 
-- Wagtail-managed footer links.
-- Bilingual labels.
-- Internal and external links.
-- Custom ordering.
-- Enable/disable individual items.
-- Reuse Global Site Settings for company contact details and social links.
+Implemented through Global Site Settings.
 
-Avoid hardcoding navigation labels and destinations into templates.
+`FooterLinkBlock` supports:
+
+- English and Persian labels.
+- Internal Wagtail page selection.
+- External URL selection.
+- Enable/disable individual items.
+- Custom ordering.
+
+The footer template also displays:
+
+- Company information.
+- Company descriptions.
+- Contact details.
+- Working hours.
+- Geographic coordinates and map link.
+- Social media links.
+- Copyright information.
+
+Global company information is reused from SiteSettings.
+
+---
 
 ## 6. SEO
 
-Use Wagtail's built-in SEO functionality.
+Wagtail's built-in Page SEO functionality is the foundation.
 
-Required fields and behavior:
+Available built-in page metadata includes:
+
 - SEO title.
 - Search description.
 - Page slug.
-- Show in menus.
-- Canonical URL integration point.
-- Correct language-specific metadata.
-- Appropriate page titles and heading hierarchy.
+- Menu visibility.
+- Page-specific metadata.
 
-Global SEO defaults must come from Phase 04 Global Site Settings.
+Global SEO defaults are stored in Phase 04 Global Site Settings:
+
+- English and Persian SEO titles.
+- English and Persian SEO descriptions.
+- Default SEO image.
+
+Further SEO implementation, metadata integration, canonical URLs, and language-specific SEO validation belong to Phase 20.
+
+---
 
 ## 7. Wagtail Configuration
 
-- Configure parent and child page restrictions.
-- Configure allowed page types.
-- Configure unique and meaningful slugs.
-- Configure page-specific editing panels.
-- Configure page previews.
-- Support English/Persian translations.
-- Preserve existing HomePage and migration history.
-- Ensure pages are editable through Wagtail Admin.
-- Avoid implementing future application models prematurely.
+Implemented:
+
+- Created the `pages` application.
+- Registered the application in Django settings.
+- Created StandardPage.
+- Created AboutPage.
+- Created ContactPage.
+- Created ServicesPage.
+- Configured parent and child page restrictions.
+- Added the StandardPage StreamField.
+- Created page templates.
+- Added the StandardPage editing panel.
+- Tested page creation and previews through Wagtail Admin.
+- Preserved existing HomePage and migration history.
+
+The following templates exist:
+
+```text
+pages/
+└── templates/
+    └── pages/
+        ├── standard_page.html
+        ├── about_page.html
+        ├── services_page.html
+        └── contact_page.html
+```
+
+---
 
 ## 8. Application Integration
 
-The following applications will be integrated in later phases:
-
 | Application / Feature | Planned Phase |
 |---|---|
+| Reusable StreamField blocks | Phase 06 |
 | Catalog / Products | Phases 07–12 |
-| Homepage content and StreamField | Phases 06 and 14 |
+| Homepage content | Phase 14 |
 | About page content | Phase 15 |
 | News and Articles | Phase 15A |
 | Newsletter subscriptions | Phase 15A |
@@ -261,91 +363,114 @@ The following applications will be integrated in later phases:
 | Navigation and Admin UX refinement | Phase 19 |
 | SEO implementation | Phase 20 |
 
-Phase 05 establishes page types and integration points only.
+Phase 05 establishes the page types and integration architecture without prematurely implementing future application functionality.
+
+---
 
 ## 9. Tasks Checklist
 
 ### Page Models
 
-- [ ] Inspect existing HomePage model and migrations.
-- [ ] Preserve existing homepage and localization data.
-- [ ] Create/refine HomePage.
-- [ ] Create StandardPage.
-- [ ] Create AboutPage.
-- [ ] Create ContactPage.
-- [ ] Create ServicesPage.
-- [ ] Create ProductsPage integration point.
-- [ ] Create QuotePage integration point.
-- [ ] Create NewsletterPage integration point.
-- [ ] Create NewsIndexPage integration point.
+- [x] Inspect existing HomePage model and migrations.
+- [x] Preserve existing homepage and localization data.
+- [x] Preserve existing HomePage implementation.
+- [x] Create StandardPage.
+- [x] Create AboutPage.
+- [x] Create ContactPage.
+- [x] Create ServicesPage.
+- [ ] Create ProductsPage integration point in the Catalog phase. `Later`
+- [ ] Create QuotePage integration point in the Quotes phase. `Later`
+- [ ] Create NewsletterPage integration point in Phase 15A. `Later`
+- [ ] Create NewsIndexPage integration point in Phase 15A. `Later`
 
 ### Page Hierarchy
 
-- [ ] Configure parent/child restrictions.
-- [ ] Configure allowed child page types.
-- [ ] Configure page slugs.
-- [ ] Ensure correct locale hierarchy.
-- [ ] Test page creation through Wagtail Admin.
+- [x] Configure parent/child restrictions.
+- [x] Configure allowed child page types.
+- [x] Test page creation through Wagtail Admin.
+- [x] Test page previews.
+- [x] Verify English and Persian homepage integrity.
 
 ### Navigation
 
-- [ ] Implement Wagtail-managed header navigation.
-- [ ] Support English/Persian labels.
-- [ ] Support internal and external links.
-- [ ] Support dropdown/submenu items.
-- [ ] Support ordering.
-- [ ] Support enabling/disabling items.
-- [ ] Integrate header navigation into the base template.
-- [ ] Integrate footer navigation with Global Site Settings or a dedicated navigation model.
-- [ ] Test navigation in LTR and RTL.
+- [x] Implement Wagtail-managed header navigation.
+- [x] Support English/Persian labels.
+- [x] Support internal and external links.
+- [x] Support ordering.
+- [x] Support enabling/disabling items.
+- [x] Validate navigation destinations.
+- [x] Integrate header navigation into the base template.
+- [x] Integrate footer navigation with Global Site Settings.
+- [x] Support internal and external footer links.
+- [x] Test navigation in LTR and RTL.
+- [x] Test language switching.
+- [x] Test active-page indication.
+- [ ] Implement Products category dropdown in Phase 07. `Later`
+- [ ] Improve active navigation indication for nested pages. `Later`
 
 ### SEO and Preview
 
-- [ ] Configure built-in SEO fields.
-- [ ] Integrate global SEO defaults.
-- [ ] Configure page previews.
-- [ ] Test preview in both languages.
-- [ ] Verify correct page titles and metadata.
+- [x] Use Wagtail's built-in Page SEO functionality.
+- [x] Preserve global SEO defaults from Phase 04.
+- [x] Create page templates and previews.
+- [ ] Integrate and validate global SEO defaults. `Later`
+- [ ] Verify page-specific metadata in both languages. `Later`
 
 ### Localization
 
-- [ ] Create English pages.
-- [ ] Create Persian translations.
-- [ ] Verify translation relationships.
-- [ ] Verify language-specific slugs.
-- [ ] Verify language switching between translated pages.
-- [ ] Verify RTL/LTR rendering.
+- [x] Preserve existing English and Persian homepages.
+- [x] Use Wagtail's native localization.
+- [x] Verify language switching.
+- [x] Verify RTL/LTR rendering.
+- [x] Test localized navigation labels.
+
+### CSS and Layout
+
+- [x] Establish separate CSS files for base styles.
+- [x] Establish separate CSS files for layout components.
+- [x] Establish separate CSS files for page styles.
+- [x] Use vanilla CSS without a Sass compilation step.
+- [x] Integrate base and layout stylesheets.
+- [x] Test header and footer on desktop, tablet, and mobile.
 
 ### Validation
 
-- [ ] Test all page types through Wagtail Admin.
-- [ ] Test parent/child restrictions.
-- [ ] Test header navigation.
-- [ ] Test footer navigation.
-- [ ] Test internal and external links.
-- [ ] Test page previews.
-- [ ] Test empty optional fields.
-- [ ] Run Django system checks.
-- [ ] Verify no unintended migrations.
-- [ ] Commit changes to Git.
+- [x] Test page types through Wagtail Admin.
+- [x] Test parent/child restrictions.
+- [x] Test header navigation.
+- [x] Test footer navigation.
+- [x] Test internal and external links.
+- [x] Test page previews.
+- [x] Test both language versions.
+- [x] Run final Django system checks.
+- [x] Verify no unintended migrations.
+- [x] Verify database migration status.
+- [x] Commit Phase 05 changes to Git.
+
+---
 
 ## 10. Acceptance Criteria
 
 Phase 05 is complete when:
 
-1. All required page types are available in Wagtail Admin.
-2. Editors can create and manage pages without developer assistance.
-3. Page hierarchy and parent/child restrictions work correctly.
-4. English and Persian translations work correctly.
-5. Header navigation is manageable through Wagtail Admin.
-6. Footer navigation is manageable through Wagtail Admin.
-7. Navigation works correctly in LTR and RTL.
-8. SEO fields and page previews work.
-9. Existing Phase 03 localization and Phase 04 global settings remain functional.
-10. Future application integration points are ready without prematurely implementing their functionality.
+1. The existing HomePage and migration history are preserved.
+2. StandardPage, AboutPage, ContactPage, and ServicesPage are available in Wagtail Admin.
+3. StandardPage supports Heading and Paragraph StreamField blocks.
+4. Page hierarchy and parent/child restrictions work correctly.
+5. English and Persian translations work correctly.
+6. Header navigation is manageable through Wagtail Admin.
+7. Footer navigation is manageable through Global Site Settings.
+8. Internal and external navigation links work correctly.
+9. Navigation works in both LTR and RTL layouts.
+10. Header and footer are responsive.
+11. Existing Phase 03 localization and Phase 04 global settings remain functional.
+12. Future application integration points are documented and deferred to their appropriate phases.
+
+---
 
 ## Commit
 
 ```text
-feat: add Wagtail page architecture
+feat: implement Wagtail page architecture
 ```
+

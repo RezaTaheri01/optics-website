@@ -1,0 +1,19 @@
+
+/* Right-to-left language support */
+html[dir="rtl"] {
+    direction: rtl;
+    text-align: right;
+}
+
+/* Left-to-right language support */
+html[dir="ltr"] {
+    direction: ltr;
+    text-align: left;
+}
+
+/* Form control alignment */
+html[dir="rtl"] input,
+html[dir="rtl"] textarea,
+html[dir="rtl"] select {
+    text-align: right;
+}

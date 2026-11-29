@@ -1,0 +1,56 @@
+
+/* Main navigation */
+.main-navigation {
+    display: flex;
+    align-items: center;
+}
+
+/* Navigation list */
+.navigation-list {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-lg);
+}
+
+/* Navigation items */
+.navigation-item {
+    position: relative;
+}
+
+/* Navigation links */
+.navigation-item a {
+    display: inline-flex;
+    align-items: center;
+    padding-block: var(--spacing-sm);
+    color: var(--color-text);
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: color var(--transition-fast);
+}
+
+/* Hover and active states */
+.navigation-item a:hover,
+.navigation-item a.active {
+    color: var(--color-secondary);
+}
+
+/* Current page indicator */
+.navigation-item a[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+/* Responsive navigation */
+@media (max-width: 768px) {
+    .main-navigation {
+        order: 3;
+        width: 100%;
+    }
+
+    .navigation-list {
+        width: 100%;
+        justify-content: flex-start;
+        gap: var(--spacing-md);
+    }
+}

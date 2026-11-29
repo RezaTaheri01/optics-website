@@ -1,7 +1,5 @@
 {% load static wagtailcore_tags wagtailuserbar i18n wagtailsettings_tags %}
 
-{% get_settings %}
-
 <!DOCTYPE html>
 <html lang="{{ request.LANGUAGE_CODE }}"
       dir="{% if request.LANGUAGE_CODE == 'fa' %}rtl{% else %}ltr{% endif %}">
@@ -44,7 +42,18 @@
         <base target="_blank">
     {% endif %}
 
-    <link rel="stylesheet" href="{% static 'css/config.css' %}">
+    <!-- Base styles -->
+    <link rel="stylesheet" href="{% static 'css/base/variables.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base/reset.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base/typography.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base/global.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base/rtl.css' %}">
+
+    <!-- Layout styles -->
+    <link rel="stylesheet" href="{% static 'css/layout/container.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout/header.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout/navigation.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout/footer.css' %}">
 
     {% block extra_css %}{% endblock %}
 </head>

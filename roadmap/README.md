@@ -32,6 +32,7 @@ Phase 1 is complete.
 Phase 2 is complete.
 Phase 3 is complete.
 Phase 4 is complete.
+Phase 5 is complete.
 
 Next:
-`05-pages.md`
+`06-streamfield.md`

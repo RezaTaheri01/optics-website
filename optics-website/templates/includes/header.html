@@ -10,7 +10,7 @@
             <div class="header-brand">
 
                 <a
-                    href="/"
+                    href="/{{ request.LANGUAGE_CODE }}/"
                     aria-label="{% if request.LANGUAGE_CODE == 'fa' %}{{ company_name_fa|default:company_name_en }}{% else %}{{ company_name_en|default:company_name_fa }}{% endif %}"
                 >
 
@@ -30,10 +30,47 @@
     {% endwith %}
 
 
-    {# Main navigation placeholder #}
+    {# Main navigation #}
     <nav class="main-navigation" aria-label="{% trans 'Main navigation' %}">
-        {% block main_navigation %}
-        {% endblock %}
+        <ul class="navigation-list">
+
+            {% for item in site_settings.main_navigation %}
+
+                {% if item.value.enabled %}
+
+                    {% with label_en=item.value.label_en label_fa=item.value.label_fa %}
+
+                        <li class="navigation-item">
+
+                            {% if item.value.page %}
+                                <a
+                                    href="{% pageurl item.value.page.localized %}"
+                                    {% if page and page.url == item.value.page.localized.url %}
+                                        class="active"
+                                        aria-current="page"
+                                    {% endif %}
+                                >
+                            {% elif item.value.url %}
+                                <a href="{{ item.value.url }}">
+                            {% endif %}
+
+                                {% if request.LANGUAGE_CODE == "fa" %}
+                                    {{ label_fa|default:label_en }}
+                                {% else %}
+                                    {{ label_en }}
+                                {% endif %}
+
+                            </a>
+
+                        </li>
+
+                    {% endwith %}
+
+                {% endif %}
+
+            {% endfor %}
+
+        </ul>
     </nav>
 
 
@@ -50,7 +87,9 @@
                         href="{% pageurl translation %}"
                         lang="en"
                         hreflang="en"
-                        {% if request.LANGUAGE_CODE == "en" %}aria-current="page"{% endif %}
+                        {% if request.LANGUAGE_CODE == "en" %}
+                            aria-current="page"
+                        {% endif %}
                     >
                         EN
                     </a>
@@ -61,7 +100,9 @@
                         href="{% pageurl translation %}"
                         lang="fa"
                         hreflang="fa"
-                        {% if request.LANGUAGE_CODE == "fa" %}aria-current="page"{% endif %}
+                        {% if request.LANGUAGE_CODE == "fa" %}
+                            aria-current="page"
+                        {% endif %}
                     >
                         فارسی
                     </a>

@@ -1,0 +1,27 @@
+.container {
+    width: min(100% - 2rem, var(--container-width));
+    margin-inline: auto;
+}
+
+.container-fluid {
+    width: 100%;
+    padding-inline: var(--spacing-lg);
+}
+
+.section {
+    padding-block: var(--spacing-xl);
+}
+
+.section-header {
+    margin-bottom: var(--spacing-lg);
+}
+
+@media (max-width: 768px) {
+    .container-fluid {
+        padding-inline: var(--spacing-md);
+    }
+
+    .section {
+        padding-block: var(--spacing-lg);
+    }
+}

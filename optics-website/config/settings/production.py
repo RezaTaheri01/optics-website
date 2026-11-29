@@ -22,6 +22,13 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+WAGTAILADMIN_BASE_URL = os.getenv("WAGTAILADMIN_BASE_URL")
+
+if not WAGTAILADMIN_BASE_URL:
+    raise ValueError("WAGTAILADMIN_BASE_URL is not configured.")
+
+WAGTAILADMIN_BASE_URL = WAGTAILADMIN_BASE_URL.rstrip("/")
+
 if not ALLOWED_HOSTS:
     raise ValueError("DJANGO_ALLOWED_HOSTS is not configured.")
 
