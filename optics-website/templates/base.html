@@ -55,6 +55,19 @@
     <link rel="stylesheet" href="{% static 'css/layout/navigation.css' %}">
     <link rel="stylesheet" href="{% static 'css/layout/footer.css' %}">
 
+    <!-- Reusable content-block styles -->
+    <link rel="stylesheet" href="{% static 'css/blocks/hero.css' %}">
+    <link rel="stylesheet" href="{% static 'css/blocks/rich-text.css' %}">
+    <link rel="stylesheet" href="{% static 'css/blocks/image-text.css' %}">
+    <link rel="stylesheet" href="{% static 'css/blocks/category-showcase.css' %}">
+    <link rel="stylesheet" href="{% static 'css/blocks/product-showcase.css' %}">
+    <link rel="stylesheet" href="{% static 'css/blocks/partnership.css' %}">
+    <link rel="stylesheet" href="{% static 'css/blocks/applications.css' %}">
+    <link rel="stylesheet" href="{% static 'css/blocks/statistics.css' %}">
+    <link rel="stylesheet" href="{% static 'css/blocks/logo-grid.css' %}">
+    <link rel="stylesheet" href="{% static 'css/blocks/call-to-action.css' %}">
+    <link rel="stylesheet" href="{% static 'css/blocks/quote-request-cta.css' %}">
+
     {% block extra_css %}{% endblock %}
 </head>
 
@@ -71,6 +84,8 @@
     {% include "includes/footer.html" %}
 
     <script src="{% static 'js/config.js' %}"></script>
+    <script src="{% static 'js/hero-carousel.js' %}" defer></script>
+    <script src="{% static 'js/showcase.js' %}" defer></script>
 
     {% block extra_js %}{% endblock %}
 

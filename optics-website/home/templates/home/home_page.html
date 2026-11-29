@@ -1,28 +1,7 @@
 {% extends "base.html" %}
-{% load static i18n %}
 
 {% block body_class %}template-homepage{% endblock %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/pages/home.css' %}">
-{% endblock %}
-
 {% block content %}
-<section class="home-hero section">
-    <div class="container home-hero-content">
-        <span class="home-eyebrow">{% trans "Precision • Science • Innovation" %}</span>
-        <h1>{% trans "Optical Solutions for a Clearer Future" %}</h1>
-        <p>{% trans "A temporary homepage layout while we build the company's content and product sections." %}</p>
-        <div class="home-hero-actions">
-            <a class="home-button home-button-primary" href="#">{% trans "Explore Products" %}</a>
-            <a class="home-button home-button-secondary" href="#">{% trans "Contact Us" %}</a>
-        </div>
-    </div>
-    <div class="home-hero-visual" aria-hidden="true">
-        <div class="optical-ring optical-ring-one"></div>
-        <div class="optical-ring optical-ring-two"></div>
-        <div class="optical-core"></div>
-        <div class="light-beam"></div>
-    </div>
-</section>
+    {% include "includes/streamfield.html" %}
 {% endblock content %}

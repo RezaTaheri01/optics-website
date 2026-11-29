@@ -1,0 +1,8 @@
+.block-application-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); }
+.block-application-card { overflow: hidden; border-radius: var(--radius-lg); background: #f7fafc; }
+.block-application-image { display: block; width: 100%; aspect-ratio: 7 / 5; object-fit: cover; }
+.block-application-card-content { padding: 1.25rem; }
+.block-application-card-content h3 { margin: 0 0 .6rem; color: var(--color-primary); font-size: 1.2rem; }
+.block-application-card-content p { margin: 0 0 1rem; color: var(--color-text-muted); }
+@media (max-width: 900px) { .block-application-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .block-application-grid { grid-template-columns: 1fr; } }

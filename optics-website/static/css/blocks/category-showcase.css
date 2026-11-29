@@ -1,0 +1,35 @@
+.block-section-header { max-width: 780px; margin: 0 auto clamp(1.5rem, 4vw, 3rem); text-align: center; }
+.block-section-header h2 { margin: 0 0 .75rem; color: var(--color-primary); font-size: clamp(1.8rem, 3.6vw, 2.8rem); letter-spacing: -.025em; }
+.block-section-header p { margin: 0; color: var(--color-text-muted); }
+.block-showcase-stage { position: relative; overflow: hidden; min-height: clamp(340px, 43vw, 540px); border: 1px solid #e4eaf0; border-radius: 16px; background: #f4f7fa; box-shadow: 0 18px 50px rgb(17 49 73 / 8%); }
+.block-showcase-feature { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(280px, .88fr); align-items: stretch; min-height: inherit; animation: showcaseFadeIn .42s ease both; }
+.block-showcase-feature[hidden] { display: none; }
+.block-showcase-feature-media { display: grid; place-items: center; min-width: 0; min-height: 340px; overflow: hidden; background: #e9eef3; }
+.block-showcase-feature-image { display: block; width: 100%; height: 100%; min-height: 340px; object-fit: cover; }
+.block-showcase-feature-media--contain { padding: clamp(1rem, 3vw, 2.5rem); background: linear-gradient(145deg, #f8fafc, #e9eff4); }
+.block-showcase-feature-media--contain .block-showcase-feature-image { max-height: 470px; object-fit: contain; }
+.block-showcase-feature-content { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: clamp(1.5rem, 4vw, 4rem); background: #fff; }
+.block-showcase-index { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; margin-bottom: 1.25rem; border-radius: 50%; color: #087fc7; background: #e8f5fc; font-size: .8rem; font-weight: 800; }
+.block-showcase-feature-content h3 { max-width: 18ch; margin: 0 0 1rem; color: var(--color-primary); font-size: clamp(1.8rem, 3.3vw, 3rem); line-height: 1.12; letter-spacing: -.03em; }
+.block-showcase-feature-content p { max-width: 48ch; margin: 0 0 1.5rem; color: var(--color-text-muted); line-height: 1.8; }
+.block-showcase-feature-content .button { margin-top: .4rem; }
+.block-showcase-picker { display: flex; gap: .7rem; margin-top: 1rem; padding: .75rem; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; scrollbar-color: #9bb4c6 transparent; border: 1px solid #e4eaf0; border-radius: 12px; background: #f7f9fb; }
+.block-showcase-picker-item { display: flex; flex: 1 0 150px; align-items: center; gap: .75rem; min-width: 0; min-height: 76px; padding: .55rem .7rem; border: 1px solid transparent; border-radius: 9px; color: #536577; background: transparent; text-align: start; cursor: pointer; transition: border-color .2s, background-color .2s, box-shadow .2s; }
+.block-showcase-picker-item:hover { background: #fff; }
+.block-showcase-picker-item.is-active { border-color: #8bc8ed; color: var(--color-primary); background: #fff; box-shadow: 0 4px 16px rgb(20 75 110 / 9%); }
+.block-showcase-picker-thumb { display: grid; flex: 0 0 74px; place-items: center; width: 74px; height: 54px; overflow: hidden; border-radius: 6px; background: #edf2f6; }
+.block-showcase-picker-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.block-product-showcase .block-showcase-picker-thumb img { object-fit: contain; padding: 3px; }
+.block-showcase-picker-label { display: -webkit-box; overflow: hidden; font-size: .88rem; font-weight: 700; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+@keyframes showcaseFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 760px) {
+    .block-showcase-stage { min-height: 0; }
+    .block-showcase-feature { grid-template-columns: 1fr; }
+    .block-showcase-feature-media, .block-showcase-feature-image { min-height: 260px; max-height: 360px; }
+    .block-showcase-feature-media--contain .block-showcase-feature-image { min-height: 230px; }
+    .block-showcase-feature-content { padding: 1.5rem; }
+    .block-showcase-index { width: 34px; height: 34px; margin-bottom: .8rem; }
+    .block-showcase-feature-content h3 { font-size: 1.8rem; }
+    .block-showcase-picker-item { flex: 0 0 175px; }
+}
+@media (prefers-reduced-motion: reduce) { .block-showcase-feature { animation: none; } }

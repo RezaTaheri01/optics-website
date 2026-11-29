@@ -33,6 +33,7 @@ Phase 2 is complete.
 Phase 3 is complete.
 Phase 4 is complete.
 Phase 5 is complete.
+Phase 6 is complete.
 
 Next:
-`06-streamfield.md`
+`polish current and complete multi-language`

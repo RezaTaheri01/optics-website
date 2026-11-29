@@ -4,10 +4,9 @@
 
 {% block content %}
     <article class="page page-standard">
-        <h1>{{ page.title }}</h1>
-
-        {% for block in page.body %}
-            {% include_block block %}
-        {% endfor %}
+        <header class="page-standard-header container">
+            <h1>{{ page.title }}</h1>
+        </header>
+        {% include "includes/streamfield.html" %}
     </article>
 {% endblock %}

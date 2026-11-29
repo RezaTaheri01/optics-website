@@ -1,0 +1,13 @@
+{% load wagtailimages_tags %}
+
+<section class="block-image-text section">
+    <div class="container block-image-text-container image-position-{{ value.image_position }}">
+        <div class="block-image-text-media">
+            {% image value.image fill-1000x800 alt=value.heading class="block-image-text-image" %}
+        </div>
+        <div class="block-image-text-content">
+            {% if value.heading %}<h2 class="block-image-text-heading">{{ value.heading }}</h2>{% endif %}
+            <div class="block-image-text-description">{{ value.content }}</div>
+        </div>
+    </div>
+</section>

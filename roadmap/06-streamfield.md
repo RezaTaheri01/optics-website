@@ -38,15 +38,15 @@ Fields:
 - Keep block names editor-friendly.
 
 ## Tasks
-- [ ] Define blocks.
-- [ ] Add validation.
-- [ ] Add help text.
-- [ ] Add image fields.
-- [ ] Add CTA fields.
-- [ ] Add to HomePage.
-- [ ] Add to StandardPage.
-- [ ] Test editing experience.
-- [ ] Test English/Persian rendering.
+- [x] Define blocks.
+- [x] Add validation.
+- [x] Add help text.
+- [x] Add image fields.
+- [x] Add CTA fields.
+- [x] Add to HomePage.
+- [x] Add to StandardPage.
+- [x] Test editing experience.
+- [x] Test English/Persian rendering.
 
 ## Acceptance criteria
 An editor can substantially redesign the homepage using Wagtail without Python changes.

@@ -1,17 +1,19 @@
-from wagtail import blocks
 from wagtail.fields import StreamField
 from wagtail.models import Page
 from wagtail.admin.panels import FieldPanel
 
+from pages.blocks import PageContentBlock
+
+
+# ==================================================
+# Standard Page
+# ==================================================
 
 class StandardPage(Page):
     body = StreamField(
-        [
-            ("heading", blocks.CharBlock()),
-            ("paragraph", blocks.RichTextBlock()),
-        ],
-        use_json_field=True,
+        PageContentBlock(),
         blank=True,
+        use_json_field=True,
     )
 
     content_panels = Page.content_panels + [
@@ -31,6 +33,10 @@ class StandardPage(Page):
     ]
 
 
+# ==================================================
+# About Page
+# ==================================================
+
 class AboutPage(Page):
     parent_page_types = [
         "home.HomePage",
@@ -41,6 +47,10 @@ class AboutPage(Page):
     ]
 
 
+# ==================================================
+# Contact Page
+# ==================================================
+
 class ContactPage(Page):
     parent_page_types = [
         "home.HomePage",
@@ -50,6 +60,10 @@ class ContactPage(Page):
         "pages.StandardPage",
     ]
 
+
+# ==================================================
+# Services Page
+# ==================================================
 
 class ServicesPage(Page):
     parent_page_types = [

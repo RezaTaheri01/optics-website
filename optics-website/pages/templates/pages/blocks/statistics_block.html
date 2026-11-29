@@ -1,0 +1,14 @@
+<section class="block-statistics section">
+    <div class="container">
+        {% if value.heading %}<header class="block-section-header block-statistics-header"><h2>{{ value.heading }}</h2></header>{% endif %}
+        <div class="block-statistics-grid">
+            {% for statistic in value.statistics %}
+                <article class="block-statistic">
+                    <strong class="block-statistic-value">{{ statistic.value }}</strong>
+                    <h3>{{ statistic.label }}</h3>
+                    {% if statistic.description %}<p>{{ statistic.description }}</p>{% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>

@@ -1,0 +1,7 @@
+.block-call-to-action { background: #f1f7fb; }
+.block-call-to-action-container { display: flex; align-items: center; justify-content: space-between; gap: clamp(1.5rem, 4vw, 3rem); }
+.block-call-to-action-content { max-width: 760px; }
+.block-call-to-action-content h2 { margin: 0 0 .75rem; color: var(--color-primary); font-size: clamp(1.6rem, 3.3vw, 2.5rem); }
+.block-call-to-action-content > p:last-child { margin: 0; color: var(--color-text-muted); }
+.block-call-to-action-actions { display: flex; flex-wrap: wrap; gap: .8rem; flex-shrink: 0; }
+@media (max-width: 760px) { .block-call-to-action-container { flex-direction: column; align-items: flex-start; } .block-call-to-action-actions { width: 100%; } }

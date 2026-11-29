@@ -1,0 +1,35 @@
+{% load wagtailimages_tags %}
+
+<section class="block-product-showcase section" data-showcase="product">
+    <div class="container">
+        <header class="block-section-header">
+            <h2>{{ value.heading }}</h2>
+            {% if value.introduction %}<p>{{ value.introduction }}</p>{% endif %}
+        </header>
+        <div class="block-showcase-stage">
+            {% for product in value.products %}
+                <article class="block-showcase-feature{% if forloop.first %} is-active{% endif %}" data-showcase-panel="{{ forloop.counter0 }}" {% if not forloop.first %}hidden{% endif %}>
+                    <div class="block-showcase-feature-media block-showcase-feature-media--contain">
+                        {% image product.image max-1400x1000 alt=product.name class="block-showcase-feature-image" %}
+                    </div>
+                    <div class="block-showcase-feature-content">
+                        <span class="block-showcase-index">{{ forloop.counter|stringformat:"02d" }}</span>
+                        <h3>{{ product.name }}</h3>
+                        {% if product.description %}<p>{{ product.description }}</p>{% endif %}
+                        {% if product.link_label and product.link_url %}
+                            <a class="button button-primary" href="{{ product.link_url }}">{{ product.link_label }}</a>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+        <div class="block-showcase-picker" role="tablist" aria-label="Choose a product">
+            {% for product in value.products %}
+                <button class="block-showcase-picker-item{% if forloop.first %} is-active{% endif %}" type="button" role="tab" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" data-showcase-trigger="{{ forloop.counter0 }}">
+                    <span class="block-showcase-picker-thumb">{% image product.image fill-240x160 alt="" %}</span>
+                    <span class="block-showcase-picker-label">{{ product.name }}</span>
+                </button>
+            {% endfor %}
+        </div>
+    </div>
+</section>

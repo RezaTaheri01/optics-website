@@ -1,0 +1,14 @@
+.block-logo-marquee { position: relative; overflow: hidden; width: 100%; padding-block: 1rem; mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+.block-logo-marquee-track { display: flex; align-items: center; width: max-content; gap: clamp(2.5rem, 5vw, 5rem); animation: partnerLogoScroll 38s linear infinite; will-change: transform; }
+.block-logo-marquee-item { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: clamp(150px, 17vw, 220px); height: 112px; padding: .75rem; }
+.block-logo-marquee-item a { display: grid; place-items: center; width: 100%; height: 100%; }
+.block-partnership-logo, .block-logo-image { display: block; width: 100%; max-width: 210px; height: 82px; object-fit: contain; filter: grayscale(100%); opacity: .76; transition: filter .2s, opacity .2s, transform .2s; }
+.block-logo-marquee-item:hover .block-partnership-logo,
+.block-logo-marquee-item:hover .block-logo-image { filter: grayscale(0); opacity: 1; transform: scale(1.04); }
+.block-logo-marquee:hover .block-logo-marquee-track,
+.block-logo-marquee:focus-within .block-logo-marquee-track { animation-play-state: paused; }
+@keyframes partnerLogoScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+html[dir="rtl"] .block-logo-marquee-track { animation-name: partnerLogoScrollRtl; }
+@keyframes partnerLogoScrollRtl { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@media (max-width: 600px) { .block-logo-marquee-item { width: 145px; height: 88px; } .block-partnership-logo, .block-logo-image { height: 65px; } }
+@media (prefers-reduced-motion: reduce) { .block-logo-marquee-track { animation: none; } .block-logo-marquee { overflow-x: auto; mask-image: none; } }

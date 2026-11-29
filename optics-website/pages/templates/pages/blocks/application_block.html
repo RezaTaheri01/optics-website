@@ -1,0 +1,24 @@
+{% load wagtailimages_tags %}
+
+<section class="block-applications section">
+    <div class="container">
+        <header class="block-section-header">
+            <h2>{{ value.heading }}</h2>
+            {% if value.introduction %}<p>{{ value.introduction }}</p>{% endif %}
+        </header>
+        <div class="block-application-grid">
+            {% for application in value.applications %}
+                <article class="block-application-card">
+                    {% image application.image fill-700x500 alt=application.title class="block-application-image" %}
+                    <div class="block-application-card-content">
+                        <h3>{{ application.title }}</h3>
+                        {% if application.description %}<p>{{ application.description }}</p>{% endif %}
+                        {% if application.link_label and application.link_url %}
+                            <a class="block-card-link" href="{{ application.link_url }}">{{ application.link_label }} <span aria-hidden="true">→</span></a>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>

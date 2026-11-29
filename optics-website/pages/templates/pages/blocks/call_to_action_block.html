@@ -1,0 +1,13 @@
+<section class="block-call-to-action section">
+    <div class="container block-call-to-action-container">
+        <div class="block-call-to-action-content">
+            {% if value.eyebrow %}<p class="block-call-to-action-eyebrow">{{ value.eyebrow }}</p>{% endif %}
+            <h2>{{ value.heading }}</h2>
+            {% if value.description %}<p>{{ value.description }}</p>{% endif %}
+        </div>
+        <div class="block-call-to-action-actions">
+            {% if value.primary_cta.label and value.primary_cta.url %}<a href="{{ value.primary_cta.url }}" class="button button-primary">{{ value.primary_cta.label }}</a>{% endif %}
+            {% if value.secondary_cta.label and value.secondary_cta.url %}<a href="{{ value.secondary_cta.url }}" class="button button-secondary">{{ value.secondary_cta.label }}</a>{% endif %}
+        </div>
+    </div>
+</section>

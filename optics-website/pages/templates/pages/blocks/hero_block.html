@@ -1,0 +1,33 @@
+{% load wagtailimages_tags %}
+
+<section class="block-hero" data-hero-slide>
+    {% if value.image %}
+        <div class="block-hero-background" aria-hidden="true">
+            {% image value.image fill-2000x1100 class="block-hero-image" %}
+        </div>
+    {% else %}
+        <div class="block-hero-background block-hero-background--abstract" aria-hidden="true">
+            <span class="hero-optical-ring hero-optical-ring-one"></span>
+            <span class="hero-optical-ring hero-optical-ring-two"></span>
+            <span class="hero-optical-core"></span>
+            <span class="hero-light-beam"></span>
+        </div>
+    {% endif %}
+    <div class="container block-hero-container">
+        <div class="block-hero-content">
+            {% if value.eyebrow %}<p class="block-hero-eyebrow">{{ value.eyebrow }}</p>{% endif %}
+            <h1 class="block-hero-heading">{{ value.heading }}</h1>
+            {% if value.description %}<p class="block-hero-description">{{ value.description }}</p>{% endif %}
+            {% if value.primary_cta or value.secondary_cta %}
+                <div class="block-hero-actions">
+                    {% if value.primary_cta.label and value.primary_cta.url %}
+                        <a href="{{ value.primary_cta.url }}" class="button button-primary">{{ value.primary_cta.label }}</a>
+                    {% endif %}
+                    {% if value.secondary_cta.label and value.secondary_cta.url %}
+                        <a href="{{ value.secondary_cta.url }}" class="button button-secondary">{{ value.secondary_cta.label }}</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
