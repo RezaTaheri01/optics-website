@@ -186,3 +186,5 @@ media/
 
 # Environment files
 .env
+/temp
+*.zip
