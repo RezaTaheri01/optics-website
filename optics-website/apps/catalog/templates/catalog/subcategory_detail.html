@@ -1,14 +1,5 @@
-
 {% extends "base.html" %}
 {% load static wagtailimages_tags i18n %}
-
-{% block title %}
-    {% if request.LANGUAGE_CODE == "fa" and subcategory.name_fa %}
-        {{ subcategory.name_fa }}
-    {% else %}
-        {{ subcategory.name_en }}
-    {% endif %}
-{% endblock %}
 
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'css/pages/catalog.css' %}">
@@ -20,7 +11,7 @@
     <div class="container">
 
         <!-- Breadcrumbs -->
-        <nav class="catalog-breadcrumbs" aria-label="Breadcrumb">
+        <nav class="catalog-breadcrumbs" aria-label="{% trans 'Breadcrumb' %}">
 
             <a href="{% url 'catalog:index' %}">
                 {% if request.LANGUAGE_CODE == "fa" %}
@@ -32,9 +23,13 @@
 
             <span aria-hidden="true">/</span>
 
-            <a
-                href="{% if request.LANGUAGE_CODE == 'fa' and main_category.slug_fa %}{% url 'catalog:main_category_detail' main_slug=main_category.slug_fa|default:main_category.slug_en %}{% else %}{% url 'catalog:main_category_detail' main_slug=main_category.slug_en %}{% endif %}"
-            >
+            <a href="
+                {% if request.LANGUAGE_CODE == 'fa' and main_category.slug_fa %}
+                    {% url 'catalog:main_category_detail' main_slug=main_category.slug_fa %}
+                {% else %}
+                    {% url 'catalog:main_category_detail' main_slug=main_category.slug_en %}
+                {% endif %}
+            ">
                 {% if request.LANGUAGE_CODE == "fa" and main_category.name_fa %}
                     {{ main_category.name_fa }}
                 {% else %}
@@ -54,12 +49,17 @@
 
         </nav>
 
+
         <!-- Subcategory Header -->
         <header class="catalog-subcategory-detail-header">
 
             {% if subcategory.image %}
                 <div class="catalog-subcategory-detail-image">
-                    {% image subcategory.image width-1200 alt=subcategory.name_en %}
+                    {% if request.LANGUAGE_CODE == "fa" and subcategory.name_fa %}
+                        {% image subcategory.image width-1200 alt=subcategory.name_fa %}
+                    {% else %}
+                        {% image subcategory.image width-1200 alt=subcategory.name_en %}
+                    {% endif %}
                 </div>
             {% endif %}
 
@@ -73,6 +73,7 @@
                     {% endif %}
                 </span>
 
+
                 <h1>
                     {% if request.LANGUAGE_CODE == "fa" and subcategory.name_fa %}
                         {{ subcategory.name_fa }}
@@ -81,38 +82,48 @@
                     {% endif %}
                 </h1>
 
+
                 {% if request.LANGUAGE_CODE == "fa" and subcategory.description_fa %}
                     <p>{{ subcategory.description_fa }}</p>
                 {% elif subcategory.description_en %}
                     <p>{{ subcategory.description_en }}</p>
                 {% endif %}
 
+
                 <div class="catalog-subcategory-parent">
+
                     {% if request.LANGUAGE_CODE == "fa" %}
                         دسته اصلی:
                     {% else %}
                         Main Category:
                     {% endif %}
 
-                    <a
-                        href="{% if request.LANGUAGE_CODE == 'fa' and main_category.slug_fa %}{% url 'catalog:main_category_detail' main_slug=main_category.slug_fa|default:main_category.slug_en %}{% else %}{% url 'catalog:main_category_detail' main_slug=main_category.slug_en %}{% endif %}"
-                    >
+                    <a href="
+                        {% if request.LANGUAGE_CODE == 'fa' and main_category.slug_fa %}
+                            {% url 'catalog:main_category_detail' main_slug=main_category.slug_fa %}
+                        {% else %}
+                            {% url 'catalog:main_category_detail' main_slug=main_category.slug_en %}
+                        {% endif %}
+                    ">
                         {% if request.LANGUAGE_CODE == "fa" and main_category.name_fa %}
                             {{ main_category.name_fa }}
                         {% else %}
                             {{ main_category.name_en }}
                         {% endif %}
                     </a>
+
                 </div>
 
             </div>
 
         </header>
 
+
         <!-- Product Listing Section -->
         <section class="catalog-product-section">
 
             <div class="catalog-section-heading">
+
                 <h2>
                     {% if request.LANGUAGE_CODE == "fa" %}
                         محصولات
@@ -123,59 +134,90 @@
 
                 <p>
                     {% if request.LANGUAGE_CODE == "fa" %}
-                        محصولات این دسته‌بندی در این بخش نمایش داده خواهند شد.
+                        محصولات این دسته‌بندی را مشاهده کنید.
                     {% else %}
-                        Products belonging to this subcategory will be displayed here.
+                        Explore the products available in this subcategory.
                     {% endif %}
                 </p>
+
             </div>
 
-            <!-- Product listing will be implemented in Phase 08 -->
-            <div class="catalog-products-placeholder">
 
-                <div class="catalog-products-placeholder-icon" aria-hidden="true">
-                    <svg
-                        viewBox="0 0 64 64"
-                        width="48"
-                        height="48"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                    >
-                        <rect
-                            x="8"
-                            y="8"
-                            width="48"
-                            height="48"
-                            rx="8"
-                            stroke="currentColor"
-                            stroke-width="2"
-                        />
-                        <path
-                            d="M20 22H44M20 32H44M20 42H36"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                        />
-                    </svg>
+            {% if products %}
+
+                <div class="catalog-product-grid">
+
+{% for product in products %}
+
+    {% if request.LANGUAGE_CODE == "fa" %}
+
+        {% with product_name=product.name_fa|default:product.name_en product_description=product.short_description_fa|default:product.short_description_en %}
+            {% url 'catalog:product_detail' main_slug=main_category.slug_fa|default:main_category.slug_en sub_slug=subcategory.slug_fa|default:subcategory.slug_en product_slug=product.slug_fa|default:product.slug_en as product_url %}
+            {% include "includes/catalog/product_card.html" %}
+        {% endwith %}
+
+    {% else %}
+
+        {% with product_name=product.name_en product_description=product.short_description_en %}
+            {% url 'catalog:product_detail' main_slug=main_category.slug_en sub_slug=subcategory.slug_en product_slug=product.slug_en as product_url %}
+            {% include "includes/catalog/product_card.html" %}
+        {% endwith %}
+
+    {% endif %}
+
+{% endfor %}
+
                 </div>
 
-                <h3>
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        محصولات به‌زودی
-                    {% else %}
-                        Products Coming Soon
-                    {% endif %}
-                </h3>
+            {% else %}
 
-                <p>
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        در حال حاضر محصولی برای نمایش در این دسته‌بندی وجود ندارد.
-                    {% else %}
-                        Products will be added to this category as the catalog is developed.
-                    {% endif %}
-                </p>
+                <div class="catalog-products-placeholder">
 
-            </div>
+                    <div class="catalog-products-placeholder-icon" aria-hidden="true">
+                        <svg
+                            viewBox="0 0 64 64"
+                            width="48"
+                            height="48"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                        >
+                            <rect
+                                x="8"
+                                y="8"
+                                width="48"
+                                height="48"
+                                rx="8"
+                                stroke="currentColor"
+                                stroke-width="2"
+                            />
+                            <path
+                                d="M20 22H44M20 32H44M20 42H36"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            />
+                        </svg>
+                    </div>
+
+                    <h3>
+                        {% if request.LANGUAGE_CODE == "fa" %}
+                            محصولی موجود نیست
+                        {% else %}
+                            No Products Available
+                        {% endif %}
+                    </h3>
+
+                    <p>
+                        {% if request.LANGUAGE_CODE == "fa" %}
+                            در حال حاضر محصولی برای نمایش در این دسته‌بندی وجود ندارد.
+                        {% else %}
+                            There are currently no products available in this subcategory.
+                        {% endif %}
+                    </p>
+
+                </div>
+
+            {% endif %}
 
         </section>
 

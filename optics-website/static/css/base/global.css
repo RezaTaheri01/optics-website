@@ -1,27 +1,28 @@
-
 /* Global document behavior */
-body {
-    overflow-x: hidden;
-}
+html { overflow-x: hidden; }
+body { min-width: 0; overflow-x: hidden; }
+main { width: 100%; min-width: 0; }
 
-/* Main content */
-main {
-    width: 100%;
-}
+img, svg, video, canvas { max-width: 100%; }
+img { height: auto; }
 
-/* Buttons */
-button {
-    cursor: pointer;
-}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
 
-/* Focus accessibility */
 :focus-visible {
     outline: 2px solid var(--color-secondary);
     outline-offset: 3px;
 }
 
-/* Text selection */
 ::selection {
     color: #ffffff;
     background-color: var(--color-primary);
+}
+
+@media (max-width: 768px) {
+    .section { padding-block: 3.5rem; }
+}
+
+@media (max-width: 480px) {
+    .section { padding-block: 2.75rem; }
 }

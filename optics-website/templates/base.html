@@ -1,61 +1,84 @@
-{% load static wagtailcore_tags wagtailuserbar i18n wagtailsettings_tags %}
-
-<!DOCTYPE html>
-<html lang="{{ request.LANGUAGE_CODE }}"
-      dir="{% if request.LANGUAGE_CODE == 'fa' %}rtl{% else %}ltr{% endif %}">
+{% load static wagtailcore_tags wagtailuserbar i18n wagtailsettings_tags wagtailimages_tags %}
 
 {% with site_settings=settings.site_settings.SiteSettings %}
-
+<!DOCTYPE html>
+<html lang="{{ request.LANGUAGE_CODE|default:'en' }}" dir="{% if request.LANGUAGE_CODE == 'fa' %}rtl{% else %}ltr{% endif %}">
 <head>
-    <meta charset="utf-8" />
+    <meta charset="utf-8">
 
     <title>
         {% block title %}
-            {% if page.seo_title %}
+            {% if seo_title %}
+                {{ seo_title }}
+            {% elif page and page.seo_title %}
                 {{ page.seo_title }}
             {% elif request.LANGUAGE_CODE == "fa" %}
-                {{ site_settings.seo_title_fa|default:page.title }}
+                {{ site_settings.seo_title_fa|default:site_settings.company_name_fa }}
             {% else %}
-                {{ site_settings.seo_title_en|default:page.title }}
+                {{ site_settings.seo_title_en|default:site_settings.company_name_en }}
             {% endif %}
         {% endblock %}
-
-        {% block title_suffix %}
-            {% wagtail_site as current_site %}
-            {% if current_site and current_site.site_name %}
-                - {{ current_site.site_name }}
-            {% endif %}
-        {% endblock %}
+        {% block title_suffix %}{% endblock %}
     </title>
 
-    {% if page.search_description %}
-        <meta name="description" content="{{ page.search_description }}" />
+    {% if seo_description %}
+        <meta name="description" content="{{ seo_description|striptags|truncatechars:160 }}">
+    {% elif page and page.search_description %}
+        <meta name="description" content="{{ page.search_description|striptags|truncatechars:160 }}">
     {% elif request.LANGUAGE_CODE == "fa" %}
-        <meta name="description" content="{{ site_settings.seo_description_fa }}" />
+        <meta name="description" content="{{ site_settings.seo_description_fa|striptags|truncatechars:160 }}">
     {% else %}
-        <meta name="description" content="{{ site_settings.seo_description_en }}" />
+        <meta name="description" content="{{ site_settings.seo_description_en|striptags|truncatechars:160 }}">
     {% endif %}
 
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
 
-    {% if request.in_preview_panel %}
-        <base target="_blank">
+    {% if canonical_url %}
+        <link rel="canonical" href="{{ canonical_url }}">
+    {% elif page and page.full_url %}
+        <link rel="canonical" href="{{ page.full_url }}">
     {% endif %}
 
-    <!-- Base styles -->
+    {% if language_switch_urls %}
+        <link rel="alternate" hreflang="en" href="{{ request.scheme }}://{{ request.get_host }}{{ language_switch_urls.en }}">
+        <link rel="alternate" hreflang="fa" href="{{ request.scheme }}://{{ request.get_host }}{{ language_switch_urls.fa }}">
+        <link rel="alternate" hreflang="x-default" href="{{ request.scheme }}://{{ request.get_host }}{{ language_switch_urls.en }}">
+    {% endif %}
+
+    {% if seo_image_url %}
+        <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ seo_image_url }}">
+    {% elif site_settings.seo_image %}
+        {% image site_settings.seo_image width-1200 as og_image %}
+        <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ og_image.url }}">
+    {% endif %}
+
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:title" content="{% if seo_title %}{{ seo_title }}{% elif page and page.seo_title %}{{ page.seo_title }}{% elif page %}{{ page.title }}{% elif request.LANGUAGE_CODE == 'fa' %}{{ site_settings.company_name_fa }}{% else %}{{ site_settings.company_name_en }}{% endif %}">
+    {% if seo_description %}<meta property="og:description" content="{{ seo_description|striptags|truncatechars:160 }}">{% elif page and page.search_description %}<meta property="og:description" content="{{ page.search_description|striptags|truncatechars:160 }}">{% endif %}
+    {% if canonical_url %}<meta property="og:url" content="{{ canonical_url }}">{% endif %}
+
+    {% if site_settings.favicon %}
+        {% image site_settings.favicon fill-64x64 as favicon %}
+        <link rel="icon" href="{{ favicon.url }}">
+    {% endif %}
+
+    {% if request.in_preview_panel %}<base target="_blank">{% endif %}
+
+    <!-- Base -->
     <link rel="stylesheet" href="{% static 'css/base/variables.css' %}">
     <link rel="stylesheet" href="{% static 'css/base/reset.css' %}">
     <link rel="stylesheet" href="{% static 'css/base/typography.css' %}">
     <link rel="stylesheet" href="{% static 'css/base/global.css' %}">
     <link rel="stylesheet" href="{% static 'css/base/rtl.css' %}">
 
-    <!-- Layout styles -->
+    <!-- Layout -->
     <link rel="stylesheet" href="{% static 'css/layout/container.css' %}">
     <link rel="stylesheet" href="{% static 'css/layout/header.css' %}">
     <link rel="stylesheet" href="{% static 'css/layout/navigation.css' %}">
     <link rel="stylesheet" href="{% static 'css/layout/footer.css' %}">
 
-    <!-- Reusable content-block styles -->
+    <!-- Content blocks -->
     <link rel="stylesheet" href="{% static 'css/blocks/hero.css' %}">
     <link rel="stylesheet" href="{% static 'css/blocks/rich-text.css' %}">
     <link rel="stylesheet" href="{% static 'css/blocks/image-text.css' %}">
@@ -72,9 +95,7 @@
 </head>
 
 <body class="{% block body_class %}{% endblock %}">
-
     {% wagtailuserbar %}
-
     {% include "includes/header.html" %}
 
     <main id="main-content">
@@ -87,11 +108,7 @@
     <script src="{% static 'js/products-menu.js' %}" defer></script>
     <script src="{% static 'js/hero-carousel.js' %}" defer></script>
     <script src="{% static 'js/showcase.js' %}" defer></script>
-
     {% block extra_js %}{% endblock %}
-
 </body>
-
-{% endwith %}
-
 </html>
+{% endwith %}

@@ -657,3 +657,198 @@
         transition: none !important;
     }
 }
+
+
+/* ==================================================
+   Product Listing
+   ================================================== */
+
+.catalog-product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+/* --------------------------------------------------
+   Product Card
+   -------------------------------------------------- */
+
+.catalog-product-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-background);
+    transition:
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.catalog-product-card:hover {
+    transform: translateY(-4px);
+    border-color: #c5d5e2;
+    box-shadow: 0 14px 36px rgb(18 59 93 / 9%);
+}
+
+/* --------------------------------------------------
+   Product Image
+   -------------------------------------------------- */
+
+.catalog-product-card-image {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--color-background-light);
+}
+
+.catalog-product-card-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 1rem;
+    transition: transform 350ms ease;
+}
+
+.catalog-product-card:hover .catalog-product-card-image img {
+    transform: scale(1.04);
+}
+
+.catalog-product-placeholder {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    min-height: 180px;
+    place-items: center;
+    color: var(--color-text-muted);
+    background: linear-gradient(135deg, #f8fafc, #e8eef4);
+    font-size: .9rem;
+}
+
+/* --------------------------------------------------
+   Product Content
+   -------------------------------------------------- */
+
+.catalog-product-card-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: clamp(1.1rem, 2vw, 1.5rem);
+}
+
+.catalog-product-sku {
+    margin-bottom: .65rem;
+    color: var(--color-secondary);
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+
+.catalog-product-card-content h3 {
+    margin: 0 0 .75rem;
+    color: var(--color-primary);
+    font-size: 1.2rem;
+    line-height: 1.4;
+}
+
+.catalog-product-card-content h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.catalog-product-card-content h3 a:hover {
+    color: var(--color-secondary);
+}
+
+.catalog-product-card-content p {
+    margin: 0 0 1.25rem;
+    color: var(--color-text-muted);
+    font-size: .92rem;
+    line-height: 1.75;
+}
+
+/* --------------------------------------------------
+   Product Link
+   -------------------------------------------------- */
+
+.catalog-product-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    width: fit-content;
+    margin-top: auto;
+    padding-top: .9rem;
+    color: var(--color-secondary);
+    font-size: .9rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.catalog-product-link:hover {
+    color: var(--color-primary);
+}
+
+.catalog-product-link span {
+    transition: transform var(--transition-fast);
+}
+
+.catalog-product-link:hover span {
+    transform: translateX(4px);
+}
+
+/* --------------------------------------------------
+   Responsive
+   -------------------------------------------------- */
+
+@media (max-width: 1000px) {
+    .catalog-product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .catalog-product-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* --------------------------------------------------
+   RTL
+   -------------------------------------------------- */
+
+[dir="rtl"] .catalog-product-card-content {
+    text-align: right;
+}
+
+[dir="rtl"] .catalog-product-sku {
+    letter-spacing: normal;
+}
+
+[dir="rtl"] .catalog-product-link:hover span {
+    transform: translateX(-4px);
+}
+
+/* --------------------------------------------------
+   Accessibility
+   -------------------------------------------------- */
+
+.catalog-product-card:focus-within {
+    border-color: #9abbd1;
+    box-shadow: 0 0 0 3px rgb(38 118 168 / 12%);
+}
+
+.catalog-product-card a:focus-visible {
+    outline: 3px solid #85b8d7;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .catalog-product-card,
+    .catalog-product-card-image img,
+    .catalog-product-link span {
+        transition: none !important;
+    }
+}

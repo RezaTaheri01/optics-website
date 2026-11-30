@@ -35,6 +35,8 @@ Phase 4 is complete.
 Phase 5 is complete.
 Phase 6 is complete.
 Phase 7 is complete.
+Phase 8 is complete.
+Phase 10 is complete.
 
 Next:
-`products.md`
+`09-specifications.md`

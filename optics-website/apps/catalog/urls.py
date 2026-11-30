@@ -1,3 +1,4 @@
+
 from django.urls import path
 
 from . import views
@@ -17,5 +18,11 @@ urlpatterns = [
         "<str:main_slug>/<str:sub_slug>/",
         views.subcategory_detail,
         name="subcategory_detail",
+    ),
+
+    path(
+        "<str:main_slug>/<str:sub_slug>/<str:product_slug>/",
+        views.product_detail,
+        name="product_detail",
     ),
 ]

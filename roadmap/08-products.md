@@ -29,16 +29,16 @@ Create the core product entity.
 - Keep catalog data structured.
 
 ## Tasks
-- [ ] Create Product model.
-- [ ] Add constraints.
-- [ ] Add category relationship.
-- [ ] Add status fields.
-- [ ] Add ordering.
-- [ ] Add admin UI.
-- [ ] Add product listing.
-- [ ] Add search fields.
-- [ ] Add localization.
-- [ ] Add SEO.
+- [x] Create Product model.
+- [x] Add constraints.
+- [x] Add category relationship.
+- [x] Add status fields.
+- [x] Add ordering.
+- [x] Add admin UI.
+- [x] Add product listing.
+- [x] Add search fields.
+- [x] Add localization.
+- [x] Add SEO.
 
 ## Acceptance criteria
 An editor can create a product, assign it to a category, publish it, and access a stable product URL.

@@ -2,13 +2,6 @@
 {% extends "base.html" %}
 {% load static wagtailimages_tags i18n %}
 
-{% block title %}
-    {% if request.LANGUAGE_CODE == "fa" and main_category.name_fa %}
-        {{ main_category.name_fa }}
-    {% else %}
-        {{ main_category.name_en }}
-    {% endif %}
-{% endblock %}
 
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'css/pages/catalog.css' %}">

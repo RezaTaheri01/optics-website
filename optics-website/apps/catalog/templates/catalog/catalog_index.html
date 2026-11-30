@@ -2,13 +2,6 @@
 {% extends "base.html" %}
 {% load static wagtailimages_tags i18n %}
 
-{% block title %}
-    {% if request.LANGUAGE_CODE == "fa" %}
-        دسته‌بندی محصولات
-    {% else %}
-        Product Categories
-    {% endif %}
-{% endblock %}
 
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'css/pages/catalog.css' %}">
