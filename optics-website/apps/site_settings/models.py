@@ -6,7 +6,7 @@ from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
 from wagtail.fields import StreamField
 from wagtail.images import get_image_model_string
 from wagtail.images.blocks import ImageChooserBlock
-from wagtail.blocks import StructBlockValidationError
+from wagtail.blocks.struct_block import StructBlockValidationError
 from django.core.exceptions import ValidationError
 
 
@@ -42,7 +42,6 @@ class SocialLinkBlock(blocks.StructBlock):
         help_text="Optional custom icon. Takes priority over icon identifier.",
     )
 
-
 class FooterLinkBlock(blocks.StructBlock):
     label_en = blocks.CharBlock(
         max_length=100,
@@ -60,6 +59,12 @@ class FooterLinkBlock(blocks.StructBlock):
         label="Internal Page",
     )
 
+    route = blocks.CharBlock(
+        required=False,
+        label="Internal Django Route",
+        help_text="Example: catalog:index",
+    )
+
     url = blocks.URLBlock(
         required=False,
         label="External URL",
@@ -74,31 +79,40 @@ class FooterLinkBlock(blocks.StructBlock):
         cleaned_data = super().clean(value)
 
         page = cleaned_data.get("page")
+        route = cleaned_data.get("route")
         url = cleaned_data.get("url")
 
-        if page and url:
+        selected_links = [
+            bool(page),
+            bool(route),
+            bool(url),
+        ]
+
+        if sum(selected_links) > 1:
             raise StructBlockValidationError(
                 block_errors={
                     "page": ValidationError(
-                        "Choose either an internal page or an external URL, not both."
+                        "Choose only one link type."
+                    ),
+                    "route": ValidationError(
+                        "Choose only one link type."
                     ),
                     "url": ValidationError(
-                        "Choose either an internal page or an external URL, not both."
+                        "Choose only one link type."
                     ),
                 }
             )
 
-        if not page and not url:
+        if not any(selected_links):
             raise StructBlockValidationError(
                 block_errors={
                     "page": ValidationError(
-                        "Choose an internal page or provide an external URL."
+                        "Choose an internal page, internal route, or external URL."
                     ),
                 }
             )
 
         return cleaned_data
-
 
 class NavigationItemBlock(blocks.StructBlock):
     """

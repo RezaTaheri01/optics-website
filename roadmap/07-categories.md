@@ -35,17 +35,17 @@ Category
 Products belong to a category.
 
 ## Tasks
-- [ ] Create Category model.
-- [ ] Add self-referencing parent.
-- [ ] Add validation.
-- [ ] Add ordering.
-- [ ] Add image.
-- [ ] Add description.
-- [ ] Add admin UI.
-- [ ] Add list/detail frontend.
-- [ ] Add breadcrumbs.
-- [ ] Add category navigation.
-- [ ] Test localized content.
+- [x] Create Category model.
+- [x] Add self-referencing parent.
+- [x] Add validation.
+- [x] Add ordering.
+- [x] Add image.
+- [x] Add description.
+- [x] Add admin UI.
+- [x] Add list/detail frontend.
+- [x] Add breadcrumbs.
+- [x] Add category navigation.
+- [x] Test localized content.
 
 ## Recommendation
 Allow the database structure to support arbitrary depth, but initially expose a two-level catalog UI. This avoids a future schema migration if the catalog grows.

@@ -34,6 +34,7 @@ Phase 3 is complete.
 Phase 4 is complete.
 Phase 5 is complete.
 Phase 6 is complete.
+Phase 7 is complete.
 
 Next:
-`polish current and complete multi-language`
+`products.md`

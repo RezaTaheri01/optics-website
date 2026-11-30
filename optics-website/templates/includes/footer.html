@@ -1,230 +1,382 @@
 
 {% load wagtailcore_tags wagtailimages_tags i18n %}
 
-<footer class="site-footer">
+<footer class="site-footer" dir="{% if request.LANGUAGE_CODE == 'fa' %}rtl{% else %}ltr{% endif %}">
 
-    {# Company information #}
-    {% with company_name_en=site_settings.company_name_en|default:site_settings.legal_name_en company_name_fa=site_settings.company_name_fa|default:site_settings.legal_name_fa %}
+    <div class="footer-main">
 
-        {% if company_name_en or company_name_fa or site_settings.footer_description_en or site_settings.footer_description_fa %}
+        {# ================================================== #}
+        {# Brand and company introduction #}
+        {# ================================================== #}
 
-            <section class="footer-company" aria-label="{% trans 'Company information' %}">
+        <section class="footer-company" aria-labelledby="footer-company-heading">
 
+            {% with company_name_en=site_settings.company_name_en|default:site_settings.legal_name_en company_name_fa=site_settings.company_name_fa|default:site_settings.legal_name_fa %}
+
+                <h2 id="footer-company-heading" class="footer-company-name">
+                    {% if request.LANGUAGE_CODE == "fa" %}
+                        {{ company_name_fa|default:company_name_en|default:"فیزیک اپتیک" }}
+                    {% else %}
+                        {{ company_name_en|default:company_name_fa|default:"Physics Optics" }}
+                    {% endif %}
+                </h2>
+
+            {% endwith %}
+
+            <p class="footer-company-description" dir="auto">
                 {% if request.LANGUAGE_CODE == "fa" %}
-                    {% if company_name_fa or company_name_en %}
-                        <h2>{{ company_name_fa|default:company_name_en }}</h2>
-                    {% endif %}
-
-                    {% if site_settings.footer_description_fa or site_settings.footer_description_en %}
-                        <p>{{ site_settings.footer_description_fa|default:site_settings.footer_description_en }}</p>
-                    {% endif %}
+                    {{ site_settings.footer_description_fa|default:site_settings.footer_description_en|default:"راهکارهای اپتیکی دقیق برای پژوهش، صنعت و نوآوری." }}
                 {% else %}
-                    {% if company_name_en or company_name_fa %}
-                        <h2>{{ company_name_en|default:company_name_fa }}</h2>
-                    {% endif %}
-
-                    {% if site_settings.footer_description_en or site_settings.footer_description_fa %}
-                        <p>{{ site_settings.footer_description_en|default:site_settings.footer_description_fa }}</p>
-                    {% endif %}
+                    {{ site_settings.footer_description_en|default:site_settings.footer_description_fa|default:"Precision optical solutions for research, industry, and innovation." }}
                 {% endif %}
+            </p>
 
-            </section>
-
-        {% endif %}
-
-    {% endwith %}
+        </section>
 
 
-    {# Contact information #}
-    {% if site_settings.mobile_phone or site_settings.telephone or site_settings.email or site_settings.address_en or site_settings.address_fa or site_settings.working_hours_en or site_settings.working_hours_fa or site_settings.latitude != None and site_settings.longitude != None %}
+        {# ================================================== #}
+        {# Contact information #}
+        {# ================================================== #}
 
         <section class="footer-contact" aria-labelledby="footer-contact-heading">
 
-            <h2 id="footer-contact-heading">{% trans "Contact Information" %}</h2>
+            <h2 id="footer-contact-heading">
+                {% if request.LANGUAGE_CODE == "fa" %}
+                    اطلاعات تماس
+                {% else %}
+                    Contact
+                {% endif %}
+            </h2>
+
+
+            {# Mobile phone #}
 
             {% if site_settings.mobile_phone %}
-                <p>
-                    <span>{% trans "Mobile" %}:</span>
-                    <a href="tel:{{ site_settings.mobile_phone|urlencode }}">{{ site_settings.mobile_phone }}</a>
+                <p class="footer-contact-item">
+                    <span>
+                        {% if request.LANGUAGE_CODE == "fa" %}
+                            موبایل:
+                        {% else %}
+                            Mobile:
+                        {% endif %}
+                    </span>
+
+                    <a
+                        href="tel:{{ site_settings.mobile_phone }}"
+                        dir="ltr"
+                        class="footer-phone-number"
+                    >
+                        {{ site_settings.mobile_phone }}
+                    </a>
                 </p>
             {% endif %}
+
+
+            {# Telephone #}
 
             {% if site_settings.telephone %}
-                <p>
-                    <span>{% trans "Telephone" %}:</span>
-                    <a href="tel:{{ site_settings.telephone|urlencode }}">{{ site_settings.telephone }}</a>
+                <p class="footer-contact-item">
+                    <span>
+                        {% if request.LANGUAGE_CODE == "fa" %}
+                            تلفن:
+                        {% else %}
+                            Telephone:
+                        {% endif %}
+                    </span>
+
+                    <a
+                        href="tel:{{ site_settings.telephone }}"
+                        dir="ltr"
+                        class="footer-phone-number"
+                    >
+                        {{ site_settings.telephone }}
+                    </a>
                 </p>
             {% endif %}
+
+
+            {# Email #}
 
             {% if site_settings.email %}
-                <p>
-                    <span>{% trans "Email" %}:</span>
-                    <a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a>
+                <p class="footer-contact-item">
+                    <span>
+                        {% if request.LANGUAGE_CODE == "fa" %}
+                            ایمیل:
+                        {% else %}
+                            Email:
+                        {% endif %}
+                    </span>
+
+                    <a
+                        href="mailto:{{ site_settings.email }}"
+                        class="footer-email"
+                        dir="ltr"
+                    >
+                        {{ site_settings.email }}
+                    </a>
                 </p>
             {% endif %}
 
+
             {# Address #}
+
             {% if request.LANGUAGE_CODE == "fa" %}
+
                 {% if site_settings.address_fa or site_settings.address_en %}
-                    <address>
+                    <address class="footer-address" dir="auto">
+                        <span class="footer-contact-label">آدرس:</span>
                         {{ site_settings.address_fa|default:site_settings.address_en }}
                     </address>
                 {% endif %}
+
             {% else %}
+
                 {% if site_settings.address_en or site_settings.address_fa %}
-                    <address>
+                    <address class="footer-address" dir="auto">
+                        <span class="footer-contact-label">Address:</span>
                         {{ site_settings.address_en|default:site_settings.address_fa }}
                     </address>
                 {% endif %}
+
             {% endif %}
+
 
             {# Working hours #}
-            {% if request.LANGUAGE_CODE == "fa" %}
-                {% if site_settings.working_hours_fa or site_settings.working_hours_en %}
-                    <p>
-                        <span>{% trans "Working Hours" %}:</span>
+
+            {% if site_settings.working_hours_fa or site_settings.working_hours_en %}
+
+                <p class="footer-working-hours" dir="auto">
+
+                    <span class="footer-contact-label">
+                        {% if request.LANGUAGE_CODE == "fa" %}
+                            ساعات کاری:
+                        {% else %}
+                            Hours:
+                        {% endif %}
+                    </span>
+
+                    {% if request.LANGUAGE_CODE == "fa" %}
                         {{ site_settings.working_hours_fa|default:site_settings.working_hours_en }}
-                    </p>
-                {% endif %}
-            {% else %}
-                {% if site_settings.working_hours_en or site_settings.working_hours_fa %}
-                    <p>
-                        <span>{% trans "Working Hours" %}:</span>
+                    {% else %}
                         {{ site_settings.working_hours_en|default:site_settings.working_hours_fa }}
-                    </p>
-                {% endif %}
+                    {% endif %}
+
+                </p>
+
             {% endif %}
 
-            {# Map location #}
+
+            {# Google Maps #}
+
             {% if site_settings.latitude != None and site_settings.longitude != None %}
-                <p>
+
+                <p class="footer-map-link">
+
                     <a
                         href="https://www.google.com/maps/search/?api=1&amp;query={{ site_settings.latitude }},{{ site_settings.longitude }}"
                         target="_blank"
                         rel="noopener noreferrer"
                     >
-                        {% trans "View on Map" %}
+                        {% if request.LANGUAGE_CODE == "fa" %}
+                            مشاهده روی نقشه
+                        {% else %}
+                            View on map
+                        {% endif %}
                     </a>
+
                 </p>
+
+            {% elif not site_settings.mobile_phone and not site_settings.telephone and not site_settings.email and not site_settings.address_en and not site_settings.address_fa %}
+
+                <p class="footer-muted">
+                    {% if request.LANGUAGE_CODE == "fa" %}
+                        اطلاعات تماس از طریق تنظیمات سایت اضافه خواهد شد.
+                    {% else %}
+                        Contact details will be added in site settings.
+                    {% endif %}
+                </p>
+
             {% endif %}
 
         </section>
 
-    {% endif %}
+
+        {# ================================================== #}
+        {# ================================================== #}
+        {# Quick links #}
+        {# ================================================== #}
+
+        <nav class="footer-links" aria-labelledby="footer-links-heading">
+            <h2 id="footer-links-heading">
+                {% if request.LANGUAGE_CODE == "fa" %}
+                    دسترسی سریع
+                {% else %}
+                    Quick links
+                {% endif %}
+            </h2>
+
+            {% if site_settings.footer_links %}
+                <ul>
+                    {% for link in site_settings.footer_links %}
+                        {% if link.value.enabled %}
+                            {% if request.LANGUAGE_CODE == "fa" %}
+                                {% with label=link.value.label_fa|default:link.value.label_en %}
+                                    {% if link.value.page %}
+                                        <li><a href="{% pageurl link.value.page.localized %}">{{ label }}</a></li>
+                                    {% elif link.value.route %}
+                                        {% url link.value.route as route_url %}
+                                        {% if route_url %}
+                                            <li><a href="{{ route_url }}">{{ label }}</a></li>
+                                        {% endif %}
+                                    {% elif link.value.url %}
+                                        <li><a href="{{ link.value.url }}">{{ label }}</a></li>
+                                    {% endif %}
+                                {% endwith %}
+                            {% else %}
+                                {% with label=link.value.label_en|default:link.value.label_fa %}
+                                    {% if link.value.page %}
+                                        <li><a href="{% pageurl link.value.page.localized %}">{{ label }}</a></li>
+                                    {% elif link.value.route %}
+                                        {% url link.value.route as route_url %}
+                                        {% if route_url %}
+                                            <li><a href="{{ route_url }}">{{ label }}</a></li>
+                                        {% endif %}
+                                    {% elif link.value.url %}
+                                        <li><a href="{{ link.value.url }}">{{ label }}</a></li>
+                                    {% endif %}
+                                {% endwith %}
+                            {% endif %}
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </nav>
 
 
-    {# Footer navigation #}
-    {% if site_settings.footer_links %}
+        {# Category shortcuts #}
+        {# ================================================== #}
 
-        <nav class="footer-links" aria-label="{% trans 'Footer navigation' %}">
+        {% if header_categories %}
 
-            <h2>{% trans "Quick Links" %}</h2>
+            <nav class="footer-products" aria-labelledby="footer-products-heading">
 
-            <ul>
-                {% for link in site_settings.footer_links %}
+                <h2 id="footer-products-heading">
+                    {% if request.LANGUAGE_CODE == "fa" %}
+                        محصولات
+                    {% else %}
+                        Products
+                    {% endif %}
+                </h2>
 
-                    {% if link.value.enabled %}
+                <ul>
+
+                    {% for category in header_categories %}
 
                         <li>
-                            {% if link.value.page %}
-                                <a href="{% pageurl link.value.page.localized %}">
-                            {% else %}
-                                <a href="{{ link.value.url }}">
-                            {% endif %}
-
-                                {% if request.LANGUAGE_CODE == "fa" %}
-                                    {{ link.value.label_fa|default:link.value.label_en }}
-                                {% else %}
-                                    {{ link.value.label_en|default:link.value.label_fa }}
-                                {% endif %}
-
+                            <a href="{{ category.url }}">
+                                {{ category.name }}
                             </a>
                         </li>
 
+                    {% endfor %}
+
+                </ul>
+
+            </nav>
+
+        {% endif %}
+
+
+        {# ================================================== #}
+        {# Social media #}
+        {# ================================================== #}
+
+        {% if site_settings.social_links %}
+
+            <section class="footer-social" aria-labelledby="footer-social-heading">
+
+                <h2 id="footer-social-heading">
+                    {% if request.LANGUAGE_CODE == "fa" %}
+                        ما را دنبال کنید
+                    {% else %}
+                        Follow us
                     {% endif %}
+                </h2>
 
-                {% endfor %}
-            </ul>
+                <ul>
 
-        </nav>
+                    {% for social in site_settings.social_links %}
 
-    {% endif %}
+                        {% with label=social.value.label_en|default:social.value.label_fa|default:social.value.icon_name %}
+
+                            {% if social.value.url and label %}
+
+                                <li>
+
+                                    <a
+                                        href="{{ social.value.url }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label="{% if request.LANGUAGE_CODE == 'fa' %}{{ social.value.label_fa|default:label }}{% else %}{{ social.value.label_en|default:label }}{% endif %}"
+                                    >
+
+                                        {% if social.value.custom_icon %}
+
+                                            {% image social.value.custom_icon width-32 alt="" %}
+
+                                        {% else %}
+
+                                            {% if request.LANGUAGE_CODE == "fa" %}
+                                                {{ social.value.label_fa|default:label }}
+                                            {% else %}
+                                                {{ social.value.label_en|default:label }}
+                                            {% endif %}
+
+                                        {% endif %}
+
+                                    </a>
+
+                                </li>
+
+                            {% endif %}
+
+                        {% endwith %}
+
+                    {% endfor %}
+
+                </ul>
+
+            </section>
+
+        {% endif %}
+
+    </div>
 
 
-    {# Social media #}
-    {% if site_settings.social_links %}
-
-        <section class="footer-social" aria-labelledby="footer-social-heading">
-
-            <h2 id="footer-social-heading">{% trans "Follow Us" %}</h2>
-
-            <ul>
-                {% for social in site_settings.social_links %}
-
-                    {% with label=social.value.label_en|default:social.value.label_fa|default:social.value.icon_name %}
-
-                        {% if social.value.url and label %}
-
-                            <li>
-                                <a
-                                    href="{{ social.value.url }}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    aria-label="{{ label }}"
-                                >
-                                    {% if social.value.custom_icon %}
-                                        {% image social.value.custom_icon width-32 alt="" %}
-                                    {% else %}
-                                        {{ label }}
-                                    {% endif %}
-                                </a>
-                            </li>
-
-                        {% endif %}
-
-                    {% endwith %}
-
-                {% endfor %}
-            </ul>
-
-        </section>
-
-    {% endif %}
-
-
-    {# Temporary footer preview when the site settings have not been filled yet #}
-    {% if not site_settings.company_name_en and not site_settings.company_name_fa and not site_settings.legal_name_en and not site_settings.legal_name_fa and not site_settings.footer_description_en and not site_settings.footer_description_fa and not site_settings.mobile_phone and not site_settings.telephone and not site_settings.email and not site_settings.footer_links and not site_settings.social_links %}
-        <section class="footer-company">
-            <h2>Physics Optics</h2>
-            <p>Optical solutions, precision, and innovation.</p>
-        </section>
-        <section class="footer-contact">
-            <h2>Contact</h2>
-            <p>Contact details will be added here.</p>
-        </section>
-        <nav class="footer-links" aria-label="Footer navigation">
-            <h2>Explore</h2>
-            <ul>
-                <li><a href="#">About</a></li>
-                <li><a href="#">Products</a></li>
-                <li><a href="#">Services</a></li>
-            </ul>
-        </nav>
-    {% endif %}
-
+    {# ================================================== #}
     {# Copyright #}
-    {% if site_settings.copyright_en or site_settings.copyright_fa %}
+    {# ================================================== #}
 
-        <div class="footer-copyright">
+    <div class="footer-copyright">
 
-            {% if request.LANGUAGE_CODE == "fa" %}
-                {{ site_settings.copyright_fa|default:site_settings.copyright_en }}
-            {% else %}
-                {{ site_settings.copyright_en|default:site_settings.copyright_fa }}
+        {% if request.LANGUAGE_CODE == "fa" %}
+
+            {{ site_settings.copyright_fa|default:site_settings.copyright_en|default:"©" }}
+
+            {% if not site_settings.copyright_fa and not site_settings.copyright_en %}
+                {% now "Y" %} — تمامی حقوق محفوظ است.
             {% endif %}
 
-        </div>
+        {% else %}
 
-    {% endif %}
+            {{ site_settings.copyright_en|default:site_settings.copyright_fa|default:"©" }}
+
+            {% if not site_settings.copyright_en and not site_settings.copyright_fa %}
+                {% now "Y" %} — All rights reserved.
+            {% endif %}
+
+        {% endif %}
+
+    </div>
 
 </footer>

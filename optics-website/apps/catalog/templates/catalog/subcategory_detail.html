@@ -1,0 +1,185 @@
+
+{% extends "base.html" %}
+{% load static wagtailimages_tags i18n %}
+
+{% block title %}
+    {% if request.LANGUAGE_CODE == "fa" and subcategory.name_fa %}
+        {{ subcategory.name_fa }}
+    {% else %}
+        {{ subcategory.name_en }}
+    {% endif %}
+{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/pages/catalog.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="catalog-page section">
+    <div class="container">
+
+        <!-- Breadcrumbs -->
+        <nav class="catalog-breadcrumbs" aria-label="Breadcrumb">
+
+            <a href="{% url 'catalog:index' %}">
+                {% if request.LANGUAGE_CODE == "fa" %}
+                    دسته‌بندی محصولات
+                {% else %}
+                    Catalog
+                {% endif %}
+            </a>
+
+            <span aria-hidden="true">/</span>
+
+            <a
+                href="{% if request.LANGUAGE_CODE == 'fa' and main_category.slug_fa %}{% url 'catalog:main_category_detail' main_slug=main_category.slug_fa|default:main_category.slug_en %}{% else %}{% url 'catalog:main_category_detail' main_slug=main_category.slug_en %}{% endif %}"
+            >
+                {% if request.LANGUAGE_CODE == "fa" and main_category.name_fa %}
+                    {{ main_category.name_fa }}
+                {% else %}
+                    {{ main_category.name_en }}
+                {% endif %}
+            </a>
+
+            <span aria-hidden="true">/</span>
+
+            <span aria-current="page">
+                {% if request.LANGUAGE_CODE == "fa" and subcategory.name_fa %}
+                    {{ subcategory.name_fa }}
+                {% else %}
+                    {{ subcategory.name_en }}
+                {% endif %}
+            </span>
+
+        </nav>
+
+        <!-- Subcategory Header -->
+        <header class="catalog-subcategory-detail-header">
+
+            {% if subcategory.image %}
+                <div class="catalog-subcategory-detail-image">
+                    {% image subcategory.image width-1200 alt=subcategory.name_en %}
+                </div>
+            {% endif %}
+
+            <div class="catalog-subcategory-detail-content">
+
+                <span class="catalog-eyebrow">
+                    {% if request.LANGUAGE_CODE == "fa" %}
+                        محصولات
+                    {% else %}
+                        PRODUCT SUBCATEGORY
+                    {% endif %}
+                </span>
+
+                <h1>
+                    {% if request.LANGUAGE_CODE == "fa" and subcategory.name_fa %}
+                        {{ subcategory.name_fa }}
+                    {% else %}
+                        {{ subcategory.name_en }}
+                    {% endif %}
+                </h1>
+
+                {% if request.LANGUAGE_CODE == "fa" and subcategory.description_fa %}
+                    <p>{{ subcategory.description_fa }}</p>
+                {% elif subcategory.description_en %}
+                    <p>{{ subcategory.description_en }}</p>
+                {% endif %}
+
+                <div class="catalog-subcategory-parent">
+                    {% if request.LANGUAGE_CODE == "fa" %}
+                        دسته اصلی:
+                    {% else %}
+                        Main Category:
+                    {% endif %}
+
+                    <a
+                        href="{% if request.LANGUAGE_CODE == 'fa' and main_category.slug_fa %}{% url 'catalog:main_category_detail' main_slug=main_category.slug_fa|default:main_category.slug_en %}{% else %}{% url 'catalog:main_category_detail' main_slug=main_category.slug_en %}{% endif %}"
+                    >
+                        {% if request.LANGUAGE_CODE == "fa" and main_category.name_fa %}
+                            {{ main_category.name_fa }}
+                        {% else %}
+                            {{ main_category.name_en }}
+                        {% endif %}
+                    </a>
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- Product Listing Section -->
+        <section class="catalog-product-section">
+
+            <div class="catalog-section-heading">
+                <h2>
+                    {% if request.LANGUAGE_CODE == "fa" %}
+                        محصولات
+                    {% else %}
+                        Products
+                    {% endif %}
+                </h2>
+
+                <p>
+                    {% if request.LANGUAGE_CODE == "fa" %}
+                        محصولات این دسته‌بندی در این بخش نمایش داده خواهند شد.
+                    {% else %}
+                        Products belonging to this subcategory will be displayed here.
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Product listing will be implemented in Phase 08 -->
+            <div class="catalog-products-placeholder">
+
+                <div class="catalog-products-placeholder-icon" aria-hidden="true">
+                    <svg
+                        viewBox="0 0 64 64"
+                        width="48"
+                        height="48"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
+                        <rect
+                            x="8"
+                            y="8"
+                            width="48"
+                            height="48"
+                            rx="8"
+                            stroke="currentColor"
+                            stroke-width="2"
+                        />
+                        <path
+                            d="M20 22H44M20 32H44M20 42H36"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+                </div>
+
+                <h3>
+                    {% if request.LANGUAGE_CODE == "fa" %}
+                        محصولات به‌زودی
+                    {% else %}
+                        Products Coming Soon
+                    {% endif %}
+                </h3>
+
+                <p>
+                    {% if request.LANGUAGE_CODE == "fa" %}
+                        در حال حاضر محصولی برای نمایش در این دسته‌بندی وجود ندارد.
+                    {% else %}
+                        Products will be added to this category as the catalog is developed.
+                    {% endif %}
+                </p>
+
+            </div>
+
+        </section>
+
+    </div>
+</section>
+
+{% endblock %}
