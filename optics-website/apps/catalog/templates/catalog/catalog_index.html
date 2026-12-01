@@ -1,73 +1,65 @@
 {% extends "base.html" %}
-{% load static wagtailimages_tags i18n %}
+{% load i18n static wagtailimages_tags %}
+
+{% block body_class %}template-catalog-index{% endblock %}
 
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'css/pages/catalog.css' %}">
 {% endblock %}
 
 {% block content %}
-<section class="catalog-page section">
-    <div class="container">
-        <header class="catalog-page-header">
-            <div class="catalog-page-header-content">
-                <span class="catalog-eyebrow">{% trans "Product catalog" %}</span>
-                <h1>{% trans "Explore our product categories" %}</h1>
-                <p>{% trans "Explore our optical and photonics products by category and find the right solutions for your application." %}</p>
-            </div>
-        </header>
+    {% trans "Product catalog" as catalog_title %}
+    {% trans "Explore our optical and photonics products by category." as catalog_lead %}
+    {% trans "Catalog" as catalog_eyebrow %}
+    {% include "includes/page_hero.html" with title=catalog_title description=catalog_lead eyebrow=catalog_eyebrow crumbs=breadcrumbs %}
 
-        {% if main_categories %}
-            <div class="catalog-category-grid">
-                {% for category in main_categories %}
-                    <article class="catalog-category-card">
-                        <a class="catalog-category-card-image" href="{{ category.url }}"
-                           aria-label="{{ category.name }}">
-                            {% if category.object.image %}
-                                {% image category.object.image fill-720x480 alt=category.image_alt %}
-                            {% else %}
-                                <div class="catalog-category-placeholder">
-                                    <span>{% trans "Image unavailable" %}</span>
-                                </div>
-                            {% endif %}
-                        </a>
-
-                        <div class="catalog-category-card-content">
-                            <div class="catalog-category-card-heading">
-                                <h2>{{ category.name }}</h2>
-                                <span class="catalog-category-count">{{ category.count }}</span>
-                            </div>
-
-                            {% if category.description %}
-                                <p class="catalog-category-description">{{ category.description }}</p>
-                            {% endif %}
-
-                            {% if category.subcategories %}
-                                <ul class="catalog-subcategory-list">
-                                    {% for subcategory in category.subcategories %}
-                                        <li>
-                                            <a href="{{ subcategory.url }}">
-                                                {{ subcategory.name }}
-                                                <span aria-hidden="true">→</span>
-                                            </a>
-                                        </li>
-                                    {% endfor %}
-                                </ul>
-                            {% endif %}
-
-                            <a class="catalog-category-link" href="{{ category.url }}">
-                                {% trans "Explore category" %}
-                                <span aria-hidden="true">→</span>
+    <section class="section catalog-index">
+        <div class="container">
+            {% if main_categories %}
+                <ol class="category-rows" role="list">
+                    {% for category in main_categories %}
+                        <li class="category-row">
+                            <a class="category-row__media" href="{{ category.url }}" tabindex="-1" aria-hidden="true">
+                                {% if category.object.image %}
+                                    {% image category.object.image fill-800x560 loading="lazy" alt="" %}
+                                {% else %}
+                                    <span class="card__placeholder">{% include "includes/icon.html" with name="grid" %}</span>
+                                {% endif %}
                             </a>
-                        </div>
-                    </article>
-                {% endfor %}
-            </div>
-        {% else %}
-            <div class="catalog-empty-state">
-                <h2>{% trans "Categories coming soon" %}</h2>
-                <p>{% trans "There are currently no active product categories to display." %}</p>
-            </div>
-        {% endif %}
-    </div>
-</section>
+                            <div class="category-row__body">
+                                <p class="category-row__index" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</p>
+                                <h2 class="category-row__title" dir="auto"><a href="{{ category.url }}">{{ category.name }}</a></h2>
+                                {% if category.description %}
+                                    <p class="category-row__text" dir="auto">{{ category.description|truncatechars:240 }}</p>
+                                {% endif %}
+                                {% if category.subcategories %}
+                                    <p class="category-row__count">
+                                        {% blocktrans trimmed count counter=category.count %}
+                                            {{ counter }} subcategory
+                                        {% plural %}
+                                            {{ counter }} subcategories
+                                        {% endblocktrans %}
+                                    </p>
+                                    <ul class="chip-list" role="list">
+                                        {% for subcategory in category.subcategories %}
+                                            <li><a class="chip" href="{{ subcategory.url }}">{{ subcategory.name }}</a></li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                                <a class="button button--outline" href="{{ category.url }}">
+                                    {% blocktrans trimmed with name=category.name %}Explore {{ name }}{% endblocktrans %}
+                                    {% include "includes/icon.html" with name="arrow-right" class="icon-flip" %}
+                                </a>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% else %}
+                <div class="empty-state">
+                    {% include "includes/icon.html" with name="grid" %}
+                    <p>{% trans "No product categories are available yet." %}</p>
+                </div>
+            {% endif %}
+        </div>
+    </section>
 {% endblock %}

@@ -1,22 +1,103 @@
-from __future__ import annotations
+from django.urls import NoReverseMatch, reverse
 
-import json
+from apps.core.i18n import current_language, localized
+from apps.core.seo import image_url, safe_json
 
-from django.urls import reverse
-from django.utils.safestring import mark_safe
+DEFAULT_COMPANY_NAME = "Optics Company"
 
 
-def _localized(en_value, fa_value, language_code: str):
-    if language_code == "fa":
-        return fa_value or en_value
-    return en_value or fa_value
+def _page_url(page):
+    """Localized URL of a chosen page, or ``None`` if it is not routable."""
+    try:
+        return page.localized.url
+    except Exception:
+        return None
+
+
+def _navigation_items(settings, language_code):
+    items = []
+    for item in settings.main_navigation or []:
+        value = item.value
+        if not value.get("enabled"):
+            continue
+        # The Products entry is generated from the catalog (header mega-menu),
+        # so an editor-defined "Products" item would be a duplicate.
+        if (value.get("label_en") or "").strip().lower() == "products" or (
+            (value.get("label_fa") or "").strip() == "محصولات"
+        ):
+            continue
+        page = value.get("page")
+        url = _page_url(page) if page else value.get("url")
+        if not url:
+            continue
+        items.append(
+            {
+                "label": localized(value.get("label_en"), value.get("label_fa"), language_code),
+                "url": url,
+                "is_internal": bool(page),
+            }
+        )
+    return items
+
+
+def _footer_links(settings, language_code):
+    links = []
+    for item in settings.footer_links or []:
+        value = item.value
+        if not value.get("enabled"):
+            continue
+        destination = None
+        if value.get("page"):
+            destination = _page_url(value["page"])
+        elif value.get("route"):
+            try:
+                destination = reverse(value["route"])
+            except NoReverseMatch:
+                destination = None
+        elif value.get("url"):
+            destination = value["url"]
+        if destination:
+            links.append(
+                {
+                    "label": localized(value.get("label_en"), value.get("label_fa"), language_code),
+                    "url": destination,
+                }
+            )
+    return links
+
+
+def _social_links(settings, language_code):
+    links = []
+    for item in settings.social_links or []:
+        value = item.value
+        if not value.get("url"):
+            continue
+        links.append(
+            {
+                "label": localized(value.get("label_en"), value.get("label_fa"), language_code)
+                or value.get("icon_name"),
+                "url": value.get("url"),
+                "icon": value.get("custom_icon"),
+                "icon_name": (value.get("icon_name") or "").strip().lower(),
+            }
+        )
+    return links
 
 
 def site_navigation(request):
     """Expose already-localized site settings so templates stay presentation-only."""
-    language_code = getattr(request, "LANGUAGE_CODE", "en")
-    settings = getattr(request, "_site_settings", None)
+    language_code = current_language(request)
+    base_context = {
+        "html_dir": "rtl" if language_code == "fa" else "ltr",
+        "home_url": f"/{language_code}/",
+        "current_language": language_code,
+        "localized_site": {},
+        "navigation_items": [],
+        "footer_links": [],
+        "social_links": [],
+    }
 
+    settings = getattr(request, "_site_settings", None)
     if settings is None:
         from .models import SiteSettings
 
@@ -26,140 +107,66 @@ def site_navigation(request):
             settings = None
 
     if not settings:
-        return {
-            "localized_site": {},
-            "navigation_items": [],
-            "footer_links": [],
-            "social_links": [],
-        }
+        return base_context
 
-    navigation_items = []
-    for item in settings.main_navigation or []:
-        value = item.value
-        if not value.get("enabled"):
-            continue
-        if (value.get("label_en") or "").strip().lower() == "products" or value.get("label_fa") == "محصولات":
-            continue
-        page = value.get("page")
-        url = value.get("url")
-        if not page and not url:
-            continue
-        navigation_items.append(
-            {
-                "label": _localized(value.get("label_en"), value.get("label_fa"), language_code),
-                "url": page.localized.url if page else url,
-                "is_internal": bool(page),
-            }
-        )
-
-    footer_links = []
-    for item in settings.footer_links or []:
-        value = item.value
-        if not value.get("enabled"):
-            continue
-        page = value.get("page")
-        url = value.get("url")
-        route = value.get("route")
-        destination = None
-        if page:
-            destination = page.localized.url
-        elif route:
-            try:
-                destination = reverse(route)
-            except Exception:
-                destination = None
-        elif url:
-            destination = url
-        if destination:
-            footer_links.append(
-                {
-                    "label": _localized(value.get("label_en"), value.get("label_fa"), language_code),
-                    "url": destination,
-                }
-            )
-
-    social_links = []
-    for item in settings.social_links or []:
-        value = item.value
-        if not value.get("url"):
-            continue
-        social_links.append(
-            {
-                "label": _localized(
-                    value.get("label_en"),
-                    value.get("label_fa"),
-                    language_code,
-                ) or value.get("icon_name"),
-                "url": value.get("url"),
-                "icon": value.get("custom_icon"),
-            }
+    def pick(field):
+        return localized(
+            getattr(settings, f"{field}_en"), getattr(settings, f"{field}_fa"), language_code
         )
 
     localized_site = {
-        "company_name": _localized(
-            settings.company_name_en,
-            settings.company_name_fa,
-            language_code,
-        ) or _localized(settings.legal_name_en, settings.legal_name_fa, language_code),
-        "company_description": _localized(
-            settings.company_description_en,
-            settings.company_description_fa,
-            language_code,
-        ),
-        "footer_description": _localized(
-            settings.footer_description_en,
-            settings.footer_description_fa,
-            language_code,
-        ),
+        "company_name": pick("company_name") or pick("legal_name"),
+        "legal_name": pick("legal_name"),
+        "company_description": pick("company_description"),
+        "footer_description": pick("footer_description"),
+        "seo_title": pick("seo_title"),
+        "seo_description": pick("seo_description"),
         "mobile_phone": settings.mobile_phone,
         "telephone": settings.telephone,
         "email": settings.email,
-        "quotation_email": settings.quotation_email,
-        "address": _localized(settings.address_en, settings.address_fa, language_code),
-        "working_hours": _localized(
-            settings.working_hours_en,
-            settings.working_hours_fa,
-            language_code,
+        "quotation_email": settings.quotation_email or settings.email,
+        "address": pick("address"),
+        "working_hours": pick("working_hours"),
+        "copyright": pick("copyright"),
+        "map_url": (
+            "https://www.google.com/maps/search/?api=1&query="
+            f"{settings.latitude},{settings.longitude}"
+            if settings.latitude is not None and settings.longitude is not None
+            else ""
         ),
-        "copyright": _localized(settings.copyright_en, settings.copyright_fa, language_code),
     }
 
     base_url = request.build_absolute_uri("/").rstrip("/")
-    logo_url = None
-    if settings.logo:
-        try:
-            logo_url = request.build_absolute_uri(settings.logo.get_rendition("width-600").url)
-        except Exception:
-            logo_url = request.build_absolute_uri(settings.logo.file.url)
+    company_name = localized_site["company_name"] or DEFAULT_COMPANY_NAME
 
     organization_schema = {
         "@context": "https://schema.org",
         "@type": "Organization",
-        "name": localized_site["company_name"] or "Optics Company",
+        "name": company_name,
         "url": base_url,
     }
-    if logo_url:
-        organization_schema["logo"] = logo_url
+    if settings.logo:
+        organization_schema["logo"] = request.build_absolute_uri(
+            image_url(settings.logo, "width-600")
+        )
+    if settings.email:
+        organization_schema["email"] = settings.email
+    if settings.telephone or settings.mobile_phone:
+        organization_schema["telephone"] = settings.telephone or settings.mobile_phone
 
     website_schema = {
         "@context": "https://schema.org",
         "@type": "WebSite",
-        "name": localized_site["company_name"] or "Optics Company",
+        "name": company_name,
         "url": base_url,
     }
 
-    def safe_json(value):
-        return mark_safe(
-            json.dumps(value, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
-        )
-
     return {
-        "html_dir": "rtl" if language_code == "fa" else "ltr",
-        "home_url": f"/{language_code}/",
+        **base_context,
         "localized_site": localized_site,
         "organization_schema": safe_json(organization_schema),
         "website_schema": safe_json(website_schema),
-        "navigation_items": navigation_items,
-        "footer_links": footer_links,
-        "social_links": social_links,
+        "navigation_items": _navigation_items(settings, language_code),
+        "footer_links": _footer_links(settings, language_code),
+        "social_links": _social_links(settings, language_code),
     }

@@ -1,161 +1,221 @@
+/**
+ * Hero carousel.
+ *
+ * Every hero StreamField block renders as a standalone <section data-hero-slide>.
+ * Consecutive hero sections are grouped into one accessible carousel with
+ * previous/next buttons, slide dots, autoplay (paused on hover/focus, disabled
+ * for prefers-reduced-motion), keyboard arrows and touch swipe.
+ * A single hero is left untouched.
+ */
 (function () {
     "use strict";
 
-    const arrowIcon = (direction) => {
-        const path = direction === "previous"
-            ? '<path d="m15 18-6-6 6-6" />'
-            : '<path d="m9 18 6-6-6-6" />';
-        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+    var INTERVAL = 7000;
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var isRtl = document.documentElement.getAttribute("dir") === "rtl";
+
+    var ICONS = {
+        prev: '<path d="m15 6-6 6 6 6"/>',
+        next: '<path d="m9 6 6 6-6 6"/>',
+        pause: '<path d="M9 5v14M15 5v14"/>',
+        play: '<path d="M7 5v14l12-7Z"/>'
     };
 
-    function collectAdjacentHeroGroups(slides) {
-        const groups = [];
-        let current = [];
+    function icon(name, flip) {
+        return '<svg class="icon' + (flip ? " icon-flip" : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+            'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+            ICONS[name] + "</svg>";
+    }
 
-        slides.forEach((slide) => {
-            const previous = current[current.length - 1];
-            const isAdjacent = previous
-                && previous.parentElement === slide.parentElement
-                && previous.nextElementSibling === slide;
-
-            if (current.length && !isAdjacent) {
-                groups.push(current);
-                current = [];
+    function collectGroups() {
+        var groups = [];
+        var seen = new Set();
+        document.querySelectorAll("[data-hero-slide]").forEach(function (slide) {
+            if (seen.has(slide)) {
+                return;
             }
-            current.push(slide);
+            var group = [slide];
+            seen.add(slide);
+            var next = slide.nextElementSibling;
+            while (next && next.hasAttribute("data-hero-slide")) {
+                group.push(next);
+                seen.add(next);
+                next = next.nextElementSibling;
+            }
+            groups.push(group);
         });
-
-        if (current.length) groups.push(current);
         return groups;
     }
 
-    function enhanceGroup(slides) {
-        // A single hero is static: no swipe handlers, carousel controls, or dots.
-        if (slides.length < 2) return;
+    function makeButton(className, label, html) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = className;
+        button.setAttribute("aria-label", label);
+        button.title = label;
+        button.innerHTML = html;
+        return button;
+    }
 
-        const parent = slides[0].parentElement;
-        const carousel = document.createElement("div");
+    function setup(slides) {
+        var first = slides[0];
+        var labels = {
+            carousel: first.getAttribute("data-carousel-label") || "Featured slides",
+            previous: first.getAttribute("data-previous-label") || "Previous slide",
+            next: first.getAttribute("data-next-label") || "Next slide",
+            goTo: first.getAttribute("data-go-to-label") || "Go to slide",
+            pause: first.getAttribute("data-pause-label") || "Pause autoplay",
+            play: first.getAttribute("data-play-label") || "Resume autoplay"
+        };
+
+        var carousel = document.createElement("div");
         carousel.className = "hero-carousel";
         carousel.setAttribute("role", "region");
-        const labels = slides[0].dataset;
         carousel.setAttribute("aria-roledescription", "carousel");
-        carousel.setAttribute("aria-label", labels.carouselLabel || "Featured slides");
-        carousel.setAttribute("tabindex", "0");
+        carousel.setAttribute("aria-label", labels.carousel);
+        first.parentNode.insertBefore(carousel, first);
 
-        const track = document.createElement("div");
-        track.className = "hero-carousel-track";
-        parent.insertBefore(carousel, slides[0]);
-
-        slides.forEach((slide, index) => {
-            slide.classList.add("hero-carousel-slide");
+        var total = slides.length;
+        slides.forEach(function (slide, index) {
+            carousel.appendChild(slide);
             slide.setAttribute("role", "group");
-            slide.setAttribute("aria-roledescription", labels.slideLabel || "Slide");
-            slide.setAttribute("aria-label", `${index + 1} ${labels.ofLabel || "of"} ${slides.length}`);
-            track.appendChild(slide);
-        });
-
-        const controls = document.createElement("div");
-        controls.className = "hero-carousel-controls";
-        controls.setAttribute("role", "group");
-        controls.setAttribute("aria-label", labels.controlsLabel || "Slide controls");
-
-        const previousButton = document.createElement("button");
-        previousButton.type = "button";
-        previousButton.className = "hero-carousel-arrow hero-carousel-prev";
-        previousButton.setAttribute("aria-label", labels.previousLabel || "Previous slide");
-        previousButton.innerHTML = arrowIcon("previous");
-
-        const nextButton = document.createElement("button");
-        nextButton.type = "button";
-        nextButton.className = "hero-carousel-arrow hero-carousel-next";
-        nextButton.setAttribute("aria-label", labels.nextLabel || "Next slide");
-        nextButton.innerHTML = arrowIcon("next");
-
-        const dots = document.createElement("div");
-        dots.className = "hero-carousel-dots";
-        dots.setAttribute("role", "group");
-        dots.setAttribute("aria-label", labels.chooseLabel || "Choose a slide");
-
-        const dotButtons = slides.map((slide, index) => {
-            const dot = document.createElement("button");
-            dot.type = "button";
-            dot.className = "hero-carousel-dot";
-            dot.setAttribute("aria-label", `${labels.goToLabel || "Go to slide"} ${index + 1}`);
-            dot.setAttribute("aria-current", index === 0 ? "true" : "false");
-            dot.addEventListener("click", () => showSlide(index));
-            dots.appendChild(dot);
-            return dot;
-        });
-
-        controls.append(previousButton, nextButton, dots);
-        carousel.append(track, controls);
-
-        let activeIndex = 0;
-        function showSlide(nextIndex) {
-            activeIndex = (nextIndex + slides.length) % slides.length;
-            slides.forEach((slide, index) => {
-                const active = index === activeIndex;
-                slide.classList.toggle("is-active", active);
-                slide.setAttribute("aria-hidden", active ? "false" : "true");
-                if (active) {
-                    slide.removeAttribute("inert");
-                } else {
-                    slide.setAttribute("inert", "");
+            slide.setAttribute("aria-roledescription", "slide");
+            slide.setAttribute("aria-label", (index + 1) + " / " + total);
+            /* Only one <h1> per page: later slides use <h2> visually identical. */
+            if (index > 0) {
+                var heading = slide.querySelector("h1");
+                if (heading) {
+                    var replacement = document.createElement("h2");
+                    replacement.className = heading.className;
+                    replacement.setAttribute("dir", heading.getAttribute("dir") || "auto");
+                    replacement.innerHTML = heading.innerHTML;
+                    heading.replaceWith(replacement);
                 }
-                dotButtons[index].setAttribute("aria-current", active ? "true" : "false");
-            });
-        }
-
-        previousButton.addEventListener("click", () => showSlide(activeIndex - 1));
-        nextButton.addEventListener("click", () => showSlide(activeIndex + 1));
-        showSlide(0);
-
-        carousel.addEventListener("keydown", (event) => {
-            if (event.target.closest("a, button, input, textarea, select")) return;
-            const isRTL = document.documentElement.dir === "rtl";
-            if (event.key === "ArrowRight") {
-                event.preventDefault();
-                showSlide(activeIndex + (isRTL ? -1 : 1));
-            } else if (event.key === "ArrowLeft") {
-                event.preventDefault();
-                showSlide(activeIndex + (isRTL ? 1 : -1));
-            } else if (event.key === "Home") {
-                event.preventDefault();
-                showSlide(0);
-            } else if (event.key === "End") {
-                event.preventDefault();
-                showSlide(slides.length - 1);
             }
         });
 
-        let touchStartX = null;
-        carousel.addEventListener("touchstart", (event) => {
-            if (event.touches.length !== 1) return;
-            touchStartX = event.touches[0].clientX;
+        var controls = document.createElement("div");
+        controls.className = "container hero-carousel__controls";
+        var dots = document.createElement("div");
+        dots.className = "hero-carousel__dots";
+        var dotButtons = slides.map(function (_, index) {
+            var dot = makeButton("hero-carousel__dot", labels.goTo + " " + (index + 1), "");
+            dot.addEventListener("click", function () {
+                goTo(index, true);
+            });
+            dots.appendChild(dot);
+            return dot;
+        });
+        var prev = makeButton("hero-carousel__button", labels.previous, icon("prev", true));
+        var next = makeButton("hero-carousel__button", labels.next, icon("next", true));
+        var toggle = makeButton("hero-carousel__button", labels.pause, icon("pause"));
+        controls.appendChild(dots);
+        controls.appendChild(prev);
+        controls.appendChild(next);
+        if (!reduceMotion) {
+            controls.appendChild(toggle);
+        }
+        carousel.appendChild(controls);
+
+        var current = 0;
+        var timer = null;
+        var userPaused = reduceMotion;
+        var hoverPaused = false;
+
+        function goTo(index, fromUser) {
+            current = (index + total) % total;
+            slides.forEach(function (slide, i) {
+                var active = i === current;
+                slide.classList.toggle("is-active", active);
+                slide.setAttribute("aria-hidden", active ? "false" : "true");
+                if ("inert" in slide) {
+                    slide.inert = !active;
+                }
+            });
+            dotButtons.forEach(function (dot, i) {
+                dot.setAttribute("aria-current", i === current ? "true" : "false");
+            });
+            if (fromUser) {
+                restart();
+            }
+        }
+
+        function stop() {
+            if (timer) {
+                window.clearInterval(timer);
+                timer = null;
+            }
+        }
+
+        function restart() {
+            stop();
+            if (!userPaused && !hoverPaused && !document.hidden) {
+                timer = window.setInterval(function () {
+                    goTo(current + 1, false);
+                }, INTERVAL);
+            }
+        }
+
+        prev.addEventListener("click", function () { goTo(current - 1, true); });
+        next.addEventListener("click", function () { goTo(current + 1, true); });
+        toggle.addEventListener("click", function () {
+            userPaused = !userPaused;
+            var label = userPaused ? labels.play : labels.pause;
+            toggle.setAttribute("aria-label", label);
+            toggle.title = label;
+            toggle.innerHTML = icon(userPaused ? "play" : "pause");
+            restart();
+        });
+
+        carousel.addEventListener("mouseenter", function () { hoverPaused = true; stop(); });
+        carousel.addEventListener("mouseleave", function () { hoverPaused = false; restart(); });
+        carousel.addEventListener("focusin", function () { hoverPaused = true; stop(); });
+        carousel.addEventListener("focusout", function (event) {
+            if (!carousel.contains(event.relatedTarget)) {
+                hoverPaused = false;
+                restart();
+            }
+        });
+        document.addEventListener("visibilitychange", restart);
+
+        carousel.addEventListener("keydown", function (event) {
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
+                return;
+            }
+            var forward = event.key === "ArrowRight";
+            if (isRtl) {
+                forward = !forward;
+            }
+            goTo(current + (forward ? 1 : -1), true);
+        });
+
+        var startX = null;
+        carousel.addEventListener("touchstart", function (event) {
+            startX = event.touches[0].clientX;
+        }, { passive: true });
+        carousel.addEventListener("touchend", function (event) {
+            if (startX === null) {
+                return;
+            }
+            var delta = event.changedTouches[0].clientX - startX;
+            startX = null;
+            if (Math.abs(delta) < 50) {
+                return;
+            }
+            var forward = delta < 0;
+            if (isRtl) {
+                forward = !forward;
+            }
+            goTo(current + (forward ? 1 : -1), true);
         }, { passive: true });
 
-        carousel.addEventListener("touchend", (event) => {
-            if (touchStartX === null || !event.changedTouches.length) return;
-            const delta = event.changedTouches[0].clientX - touchStartX;
-            touchStartX = null;
-            if (Math.abs(delta) < 45) return;
-            const isRTL = document.documentElement.dir === "rtl";
-            const advance = delta < 0 ? 1 : -1;
-            showSlide(activeIndex + (isRTL ? -advance : advance));
-        }, { passive: true });
-
-        carousel.addEventListener("touchcancel", () => { touchStartX = null; }, { passive: true });
+        goTo(0, false);
+        restart();
     }
 
-    function initHeroCarousels() {
-        const slides = Array.from(document.querySelectorAll("[data-hero-slide]"));
-        if (slides.length < 2) return;
-        collectAdjacentHeroGroups(slides).forEach((group) => enhanceGroup(group));
-    }
-
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initHeroCarousels, { once: true });
-    } else {
-        initHeroCarousels();
-    }
-}());
+    collectGroups().forEach(function (group) {
+        if (group.length > 1) {
+            setup(group);
+        }
+    });
+})();

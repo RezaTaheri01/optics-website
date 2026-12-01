@@ -1,0 +1,42 @@
+{% load core_tags wagtailimages_tags wagtailsettings_tags %}
+{# Meta/OG/hreflang tags. ``meta_title`` comes from base.html; views may override via seo_* context. #}
+{% firstof seo_description page.search_description localized_site.seo_description localized_site.company_description as meta_description %}
+{% language_links as alternate_languages %}
+
+{% if meta_description %}
+    <meta name="description" content="{{ meta_description|striptags|truncatechars:160 }}">
+{% endif %}
+<link rel="canonical" href="{{ canonical_url|default:request.build_absolute_uri }}">
+
+{% for language in alternate_languages %}
+    {% if language.exists %}
+        <link rel="alternate" hreflang="{{ language.code }}" href="{{ language.absolute_url }}">
+        {% if language.code == "en" %}
+            <link rel="alternate" hreflang="x-default" href="{{ language.absolute_url }}">
+        {% endif %}
+    {% endif %}
+{% endfor %}
+
+<meta property="og:type" content="{{ og_type|default:'website' }}">
+<meta property="og:site_name" content="{{ localized_site.company_name|default:'Optics' }}">
+<meta property="og:locale" content="{% if LANGUAGE_CODE == 'fa' %}fa_IR{% else %}en_US{% endif %}">
+<meta property="og:title" content="{{ meta_title }}">
+<meta property="og:url" content="{{ canonical_url|default:request.build_absolute_uri }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ meta_title }}">
+{% if meta_description %}
+    <meta property="og:description" content="{{ meta_description|striptags|truncatechars:160 }}">
+    <meta name="twitter:description" content="{{ meta_description|striptags|truncatechars:160 }}">
+{% endif %}
+{% if seo_image_url %}
+    <meta property="og:image" content="{{ seo_image_url }}">
+    <meta name="twitter:image" content="{{ seo_image_url }}">
+{% else %}
+    {% with site_settings=settings.site_settings.SiteSettings %}
+        {% if site_settings.seo_image %}
+            {% image site_settings.seo_image width-1200 as og_image %}
+            <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ og_image.url }}">
+            <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{{ og_image.url }}">
+        {% endif %}
+    {% endwith %}
+{% endif %}

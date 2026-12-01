@@ -1,0 +1,19 @@
+{% load wagtailimages_tags i18n %}
+{# Shared by logo grid and partnership blocks. Each logo item has: logo, name, website_url. #}
+<div class="logo-marquee" data-logo-marquee>
+    <ul class="logo-marquee__track" role="list" aria-label="{% if label %}{{ label }}{% else %}{% trans 'Organization logos' %}{% endif %}">
+        {% for item in logos %}
+            {% if item.logo %}
+                <li class="logo-marquee__item">
+                    {% if item.website_url %}
+                        <a href="{{ item.website_url }}" target="_blank" rel="noopener noreferrer" title="{{ item.name }}">
+                            {% image item.logo max-320x140 loading="lazy" alt=item.name %}
+                        </a>
+                    {% else %}
+                        {% image item.logo max-320x140 loading="lazy" alt=item.name title=item.name %}
+                    {% endif %}
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+</div>

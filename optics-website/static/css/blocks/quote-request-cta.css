@@ -1,9 +1,0 @@
-.block-quote-request { color: #fff; background: linear-gradient(120deg, #164c73, #2676a8); }
-.block-quote-request-container { display: flex; align-items: center; justify-content: space-between; gap: clamp(1.5rem, 4vw, 3rem); }
-.block-quote-request-content { max-width: 760px; }
-.block-quote-request-eyebrow { color: #b9e4f7; }
-.block-quote-request-content h2 { margin: 0 0 .75rem; font-size: clamp(1.6rem, 3.3vw, 2.5rem); }
-.block-quote-request-content > p:last-child { margin: 0; color: rgb(255 255 255 / 78%); }
-.block-quote-request .button-primary { color: var(--color-primary); background: #fff; }
-.block-quote-request .button-primary:hover { background: #eaf5fb; }
-@media (max-width: 760px) { .block-quote-request-container { flex-direction: column; align-items: flex-start; } }

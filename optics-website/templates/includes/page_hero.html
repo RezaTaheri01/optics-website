@@ -1,0 +1,10 @@
+{# Interior page banner. Context: eyebrow, title, description (optional), crumbs (optional). #}
+<header class="page-hero">
+    <div class="page-hero__pattern" aria-hidden="true"></div>
+    <div class="container page-hero__inner">
+        {% if crumbs %}{% include "includes/breadcrumbs.html" %}{% endif %}
+        {% if eyebrow %}<p class="eyebrow">{{ eyebrow }}</p>{% endif %}
+        <h1 class="page-hero__title" dir="auto">{{ title }}</h1>
+        {% if description %}<p class="page-hero__lead" dir="auto">{{ description }}</p>{% endif %}
+    </div>
+</header>

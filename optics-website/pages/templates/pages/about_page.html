@@ -1,7 +1,19 @@
-{% extends "base.html" %}
+{% extends "pages/standard_page.html" %}
+{% load i18n %}
+
+{% block body_class %}template-about-page{% endblock %}
 
 {% block content %}
-    <article class="page page-about">
-        <h1>{{ page.title }}</h1>
+    <article class="page page--about">
+        {% trans "About us" as about_eyebrow %}
+        {% include "includes/page_hero.html" with title=page.title description=page.search_description eyebrow=about_eyebrow %}
+        {% include "includes/streamfield.html" %}
+        {% if not page.body and localized_site.company_description %}
+            <section class="section">
+                <div class="container container--narrow">
+                    <div class="rich-text" dir="auto"><p>{{ localized_site.company_description|linebreaksbr }}</p></div>
+                </div>
+            </section>
+        {% endif %}
     </article>
 {% endblock %}

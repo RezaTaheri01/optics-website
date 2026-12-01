@@ -1,97 +1,49 @@
-from django.db.models import Prefetch
-import json
+"""Public catalog views: index → main category → subcategory → product."""
 
+from django.core.paginator import Paginator
+from django.db.models import Count, Prefetch, Q
 from django.http import Http404
 from django.shortcuts import render
-from django.urls import reverse
-from django.utils.safestring import mark_safe
 from django.utils.translation import gettext
-from django.utils.translation import override
 
-from .models import (
-    Category,
-    Product,
-    ProductImage,
-    ProductSpecification,
-)
+from apps.core.i18n import current_language, language_codes, localized_reverse
+from apps.core.seo import image_url, safe_json, seo_context
 
+from .models import Category, Product, ProductImage, ProductSpecification
 
-def localized(value_en, value_fa, language_code):
-    if language_code == "fa":
-        return value_fa or value_en
-    return value_en or value_fa
+PRODUCTS_PER_PAGE = 12
+RELATED_PRODUCTS_LIMIT = 4
 
 
-def localized_url(route_name, language_code, **kwargs):
-    """Build a URL using the requested language's i18n URL prefix."""
-    with override(language_code):
-        return reverse(route_name, kwargs=kwargs)
+# ============================================================
+# Helpers
+# ============================================================
 
-
-def get_language_switch_urls(route_name, language_kwargs, fallback_kwargs=None):
-    """Return both language URLs without hardcoding language prefixes."""
-    fallback_kwargs = fallback_kwargs or language_kwargs
-    return {
-        "en": localized_url(route_name, "en", **language_kwargs["en"]),
-        "fa": localized_url(route_name, "fa", **language_kwargs.get("fa", fallback_kwargs)),
-    }
-
-
-def seo_context(request, title, description="", image=None, robots="index, follow"):
-    seo_image_url = ""
-    if image:
-        try:
-            seo_image_url = image.get_rendition("width-1200").url
-        except Exception:
-            seo_image_url = image.url
-
-    return {
-        "seo_title": title,
-        "seo_description": description,
-        "seo_image_url": seo_image_url,
-        "canonical_url": request.build_absolute_uri(request.path),
-        "robots": robots,
-    }
+def active_products():
+    return Product.objects.filter(active=True).select_related("primary_image", "category__parent")
 
 
 def get_category_by_slug(slug, language_code, **filters):
-    slug_field = "slug_fa" if language_code == "fa" else "slug_en"
+    """Find a category by the slug of the requested language, then the other language."""
+    queryset = Category.objects.filter(**filters).select_related("image", "parent")
+    primary, fallback = ("slug_fa", "slug_en") if language_code == "fa" else ("slug_en", "slug_fa")
 
-    category = Category.objects.filter(
-        **filters,
-        **{slug_field: slug},
-    ).select_related("image", "parent").first()
-
+    category = queryset.filter(**{primary: slug}).first()
     if category is None:
-        fallback_field = "slug_en" if language_code == "fa" else "slug_fa"
-        if fallback_field == "slug_fa":
-            category = Category.objects.filter(
-                **filters,
-                slug_fa=slug,
-            ).exclude(slug_fa="").select_related("image", "parent").first()
-        else:
-            category = Category.objects.filter(
-                **filters,
-                slug_en=slug,
-            ).select_related("image", "parent").first()
-
+        category = queryset.exclude(**{fallback: ""}).filter(**{fallback: slug}).first()
     if category is None:
         raise Http404("Category not found.")
-
     return category
 
 
-def product_queryset(category):
-    return (
-        Product.objects
-        .filter(category=category, active=True)
-        .select_related("category", "primary_image")
+def get_product_by_slug(slug, language_code, category):
+    queryset = (
+        Product.objects.filter(category=category, active=True)
+        .select_related("category__parent", "primary_image")
         .prefetch_related(
             Prefetch(
                 "images",
-                queryset=ProductImage.objects
-                .select_related("image")
-                .order_by("sort_order", "id"),
+                queryset=ProductImage.objects.select_related("image").order_by("sort_order", "id"),
             ),
             Prefetch(
                 "specifications",
@@ -99,260 +51,152 @@ def product_queryset(category):
             ),
         )
     )
+    primary, fallback = ("slug_fa", "slug_en") if language_code == "fa" else ("slug_en", "slug_fa")
 
-
-def get_product_by_slug(slug, language_code, category):
-    slug_field = "slug_fa" if language_code == "fa" else "slug_en"
-    product = product_queryset(category).filter(**{slug_field: slug}).first()
-
+    product = queryset.filter(**{primary: slug}).first()
     if product is None:
-        fallback_field = "slug_en" if language_code == "fa" else "slug_fa"
-        fallback_qs = product_queryset(category)
-        if fallback_field == "slug_fa":
-            fallback_qs = fallback_qs.exclude(slug_fa="")
-        product = fallback_qs.filter(**{fallback_field: slug}).first()
-
+        product = queryset.exclude(**{fallback: ""}).filter(**{fallback: slug}).first()
     if product is None:
         raise Http404("Product not found.")
-
     return product
 
 
+def category_card(category, language_code):
+    return {
+        "object": category,
+        "name": category.get_name(language_code),
+        "description": category.get_description(language_code),
+        "url": category.get_url(language_code),
+        "image_alt": category.get_name(language_code),
+        "product_count": getattr(category, "product_count", None),
+    }
+
+
+def product_card(product, language_code):
+    return {
+        "object": product,
+        "name": product.get_name(language_code),
+        "description": product.get_short_description(language_code),
+        "url": product.get_url(language_code),
+    }
+
+
+def breadcrumbs(language_code, *trail):
+    """``[{name, url}]`` starting at the catalog index; ``trail`` = (name, url) pairs."""
+    crumbs = [
+        {
+            "name": gettext("Product catalog"),
+            "url": localized_reverse("catalog:index", language_code),
+        }
+    ]
+    crumbs.extend({"name": name, "url": url} for name, url in trail)
+    return crumbs
+
+
+def resolve_hierarchy(request, main_slug, sub_slug=None):
+    language_code = current_language(request)
+    main_category = get_category_by_slug(
+        main_slug, language_code, parent__isnull=True, active=True
+    )
+    subcategory = None
+    if sub_slug is not None:
+        subcategory = get_category_by_slug(
+            sub_slug, language_code, parent=main_category, active=True
+        )
+    return language_code, main_category, subcategory
+
+
+# ============================================================
+# Views
+# ============================================================
+
 def catalog_index(request):
+    language_code = current_language(request)
     main_categories = (
-        Category.objects
-        .filter(active=True, parent__isnull=True)
+        Category.objects.filter(active=True, parent__isnull=True)
         .select_related("image")
+        .order_by("sort_order", "name_en")
         .prefetch_related(
             Prefetch(
                 "children",
-                queryset=Category.objects.filter(active=True).select_related("image").order_by("sort_order", "name_en"),
+                queryset=Category.objects.filter(active=True)
+                .select_related("image", "parent")
+                .order_by("sort_order", "name_en"),
             )
         )
     )
 
-    language_code = request.LANGUAGE_CODE
     categories = []
     for category in main_categories:
-        subcategories = [
-            {
-                "name": localized(child.name_en, child.name_fa, language_code),
-                "url": localized_url(
-                    "catalog:subcategory_detail",
-                    language_code,
-                    main_slug=(
-                        category.slug_fa or category.slug_en
-                        if language_code == "fa"
-                        else category.slug_en
-                    ),
-                    sub_slug=(
-                        child.slug_fa or child.slug_en
-                        if language_code == "fa"
-                        else child.slug_en
-                    ),
-                ),
-            }
+        card = category_card(category, language_code)
+        card["subcategories"] = [
+            {"name": child.get_name(language_code), "url": child.get_url(language_code)}
             for child in category.children.all()
         ]
-        categories.append(
-            {
-                "object": category,
-                "name": localized(category.name_en, category.name_fa, language_code),
-                "description": localized(
-                    category.description_en,
-                    category.description_fa,
-                    language_code,
-                ),
-                "url": localized_url(
-                    "catalog:main_category_detail",
-                    language_code,
-                    main_slug=(
-                        category.slug_fa or category.slug_en
-                        if language_code == "fa"
-                        else category.slug_en
-                    ),
-                ),
-                "subcategories": subcategories,
-                "count": len(subcategories),
-                "image_alt": localized(category.name_en, category.name_fa, language_code),
-            }
-        )
-
-    title = gettext("Product Catalog")
-    description = gettext("Explore our optical and photonics products by category.")
+        card["count"] = len(card["subcategories"])
+        categories.append(card)
 
     return render(
         request,
         "catalog/catalog_index.html",
         {
             "main_categories": categories,
+            "breadcrumbs": breadcrumbs(language_code),
             "language_switch_urls": {
-                "en": localized_url("catalog:index", "en"),
-                "fa": localized_url("catalog:index", "fa"),
+                code: localized_reverse("catalog:index", code) for code in language_codes()
             },
-            **seo_context(request, title, description),
+            **seo_context(
+                request,
+                gettext("Product Catalog"),
+                gettext("Explore our optical and photonics products by category."),
+            ),
         },
     )
 
 
 def main_category_detail(request, main_slug):
-    language_code = request.LANGUAGE_CODE
-    main_category = get_category_by_slug(
-        main_slug,
-        language_code,
-        parent__isnull=True,
-        active=True,
-    )
-    subcategories = Category.objects.filter(
-        parent=main_category,
-        active=True,
-    ).select_related("image").order_by("sort_order", "name_en")
+    language_code, main_category, _ = resolve_hierarchy(request, main_slug)
 
-    title = (
-        localized(main_category.seo_title_en, main_category.seo_title_fa, language_code)
-        or localized(main_category.name_en, main_category.name_fa, language_code)
+    subcategories = (
+        Category.objects.filter(parent=main_category, active=True)
+        .select_related("image", "parent")
+        .annotate(product_count=Count("products", filter=Q(products__active=True)))
+        .order_by("sort_order", "name_en")
     )
-    description = (
-        localized(
-            main_category.seo_description_en,
-            main_category.seo_description_fa,
-            language_code,
-        )
-        or localized(
-            main_category.description_en,
-            main_category.description_fa,
-            language_code,
-        )
-    )
-
-    prepared_subcategories = []
-    for category in subcategories:
-        slug = (
-            category.slug_fa or category.slug_en
-            if language_code == "fa"
-            else category.slug_en
-        )
-        prepared_subcategories.append(
-            {
-                "object": category,
-                "name": localized(category.name_en, category.name_fa, language_code),
-                "description": localized(
-                    category.description_en,
-                    category.description_fa,
-                    language_code,
-                ),
-                "url": localized_url(
-                    "catalog:subcategory_detail",
-                    language_code,
-                    main_slug=(
-                        main_category.slug_fa or main_category.slug_en
-                        if language_code == "fa"
-                        else main_category.slug_en
-                    ),
-                    sub_slug=slug,
-                ),
-                "image_alt": localized(category.name_en, category.name_fa, language_code),
-            }
-        )
 
     return render(
         request,
         "catalog/main_category_detail.html",
         {
             "main_category": main_category,
-            "main_category_name": localized(
-                main_category.name_en,
-                main_category.name_fa,
+            "main_category_name": main_category.get_name(language_code),
+            "main_category_description": main_category.get_description(language_code),
+            "subcategories": [category_card(c, language_code) for c in subcategories],
+            "breadcrumbs": breadcrumbs(
                 language_code,
+                (main_category.get_name(language_code), main_category.get_url(language_code)),
             ),
-            "main_category_description": localized(
-                main_category.description_en,
-                main_category.description_fa,
-                language_code,
+            "language_switch_urls": main_category.get_language_urls(),
+            **seo_context(
+                request,
+                main_category.get_seo_title(language_code),
+                main_category.get_seo_description(language_code),
+                main_category.image,
             ),
-            "subcategories": prepared_subcategories,
-            "language_switch_urls": get_language_switch_urls(
-                "catalog:main_category_detail",
-                {
-                    "en": {"main_slug": main_category.slug_en},
-                    "fa": {"main_slug": main_category.slug_fa or main_category.slug_en},
-                },
-            ),
-            **seo_context(request, title, description, main_category.image),
         },
     )
 
 
 def subcategory_detail(request, main_slug, sub_slug):
-    language_code = request.LANGUAGE_CODE
-    main_category = get_category_by_slug(
-        main_slug,
-        language_code,
-        parent__isnull=True,
-        active=True,
-    )
-    subcategory = get_category_by_slug(
-        sub_slug,
-        language_code,
-        parent=main_category,
-        active=True,
-    )
+    language_code, main_category, subcategory = resolve_hierarchy(request, main_slug, sub_slug)
 
-    products = (
-        Product.objects
-        .filter(category=subcategory, active=True)
-        .select_related("primary_image", "category")
+    products = active_products().filter(category=subcategory).order_by("sort_order", "name_en")
+    page_obj = Paginator(products, PRODUCTS_PER_PAGE).get_page(request.GET.get("page"))
+
+    sibling_categories = (
+        Category.objects.filter(parent=main_category, active=True)
+        .select_related("parent")
         .order_by("sort_order", "name_en")
-    )
-
-    prepared_products = []
-    for product in products:
-        prepared_products.append(
-            {
-                "object": product,
-                "name": localized(product.name_en, product.name_fa, language_code),
-                "description": localized(
-                    product.short_description_en,
-                    product.short_description_fa,
-                    language_code,
-                ),
-                "url": localized_url(
-                    "catalog:product_detail",
-                    language_code,
-                    main_slug=(
-                        main_category.slug_fa or main_category.slug_en
-                        if language_code == "fa"
-                        else main_category.slug_en
-                    ),
-                    sub_slug=(
-                        subcategory.slug_fa or subcategory.slug_en
-                        if language_code == "fa"
-                        else subcategory.slug_en
-                    ),
-                    product_slug=(
-                        product.slug_fa or product.slug_en
-                        if language_code == "fa"
-                        else product.slug_en
-                    ),
-                ),
-            }
-        )
-
-    title = (
-        localized(subcategory.seo_title_en, subcategory.seo_title_fa, language_code)
-        or localized(subcategory.name_en, subcategory.name_fa, language_code)
-    )
-    description = (
-        localized(
-            subcategory.seo_description_en,
-            subcategory.seo_description_fa,
-            language_code,
-        )
-        or localized(
-            subcategory.description_en,
-            subcategory.description_fa,
-            language_code,
-        )
     )
 
     return render(
@@ -360,98 +204,75 @@ def subcategory_detail(request, main_slug, sub_slug):
         "catalog/subcategory_detail.html",
         {
             "main_category": main_category,
-            "main_category_name": localized(
-                main_category.name_en,
-                main_category.name_fa,
-                language_code,
-            ),
-            "main_category_url": localized_url(
-                "catalog:main_category_detail",
-                language_code,
-                main_slug=(
-                    main_category.slug_fa or main_category.slug_en
-                    if language_code == "fa"
-                    else main_category.slug_en
-                ),
-            ),
+            "main_category_name": main_category.get_name(language_code),
+            "main_category_url": main_category.get_url(language_code),
             "subcategory": subcategory,
-            "subcategory_name": localized(
-                subcategory.name_en,
-                subcategory.name_fa,
-                language_code,
-            ),
-            "subcategory_description": localized(
-                subcategory.description_en,
-                subcategory.description_fa,
-                language_code,
-            ),
-            "products": prepared_products,
-            "language_switch_urls": get_language_switch_urls(
-                "catalog:subcategory_detail",
+            "subcategory_name": subcategory.get_name(language_code),
+            "subcategory_description": subcategory.get_description(language_code),
+            "sibling_categories": [
                 {
-                    "en": {
-                        "main_slug": main_category.slug_en,
-                        "sub_slug": subcategory.slug_en,
-                    },
-                    "fa": {
-                        "main_slug": main_category.slug_fa or main_category.slug_en,
-                        "sub_slug": subcategory.slug_fa or subcategory.slug_en,
-                    },
-                },
+                    "name": sibling.get_name(language_code),
+                    "url": sibling.get_url(language_code),
+                    "is_current": sibling.pk == subcategory.pk,
+                }
+                for sibling in sibling_categories
+            ],
+            "products": [product_card(p, language_code) for p in page_obj.object_list],
+            "breadcrumbs": breadcrumbs(
+                language_code,
+                (main_category.get_name(language_code), main_category.get_url(language_code)),
+                (subcategory.get_name(language_code), subcategory.get_url(language_code)),
             ),
-            **seo_context(request, title, description, subcategory.image),
+            "page_obj": page_obj,
+            "is_paginated": page_obj.has_other_pages(),
+            "language_switch_urls": subcategory.get_language_urls(),
+            **seo_context(
+                request,
+                subcategory.get_seo_title(language_code),
+                subcategory.get_seo_description(language_code),
+                subcategory.image,
+                # Paginated listing pages beyond the first should not compete in search.
+                robots="noindex, follow" if page_obj.number > 1 else "index, follow",
+            ),
         },
     )
 
 
 def product_detail(request, main_slug, sub_slug, product_slug):
-    language_code = request.LANGUAGE_CODE
-    main_category = get_category_by_slug(
-        main_slug,
-        language_code,
-        parent__isnull=True,
-        active=True,
-    )
-    subcategory = get_category_by_slug(
-        sub_slug,
-        language_code,
-        parent=main_category,
-        active=True,
-    )
+    language_code, main_category, subcategory = resolve_hierarchy(request, main_slug, sub_slug)
     product = get_product_by_slug(product_slug, language_code, subcategory)
 
-    product_name = localized(product.name_en, product.name_fa, language_code)
-    seo_title = (
-        localized(product.seo_title_en, product.seo_title_fa, language_code)
-        or product_name
-    )
-    seo_description = (
-        localized(product.seo_description_en, product.seo_description_fa, language_code)
-        or localized(
-            product.short_description_en,
-            product.short_description_fa,
-            language_code,
-        )
-    )
+    product_name = product.get_name(language_code)
+    seo_description = product.get_seo_description(language_code)
 
     specifications = []
     for specification in product.specifications.all():
         definition = specification.definition
         value = (specification.value or "").strip()
-        boolean_value = None
-        if definition.value_type == "boolean":
-            boolean_value = value.lower() == "true"
-
+        if not value:
+            continue
+        is_boolean = definition.value_type == definition.ValueType.BOOLEAN
         specifications.append(
             {
-                "name": localized(definition.name, definition.name_fa, language_code),
+                "name": definition.get_name(language_code),
                 "value": value,
                 "unit": definition.unit,
-                "boolean_value": boolean_value,
+                "boolean_value": (value.lower() == "true") if is_boolean else None,
             }
         )
 
-    additional_images = list(product.images.all())
+    additional_images = [
+        {"object": item, "image": item.image, "caption": item.get_caption(language_code)}
+        for item in product.images.all()
+    ]
+
+    related_products = [
+        product_card(related, language_code)
+        for related in active_products()
+        .filter(category=subcategory)
+        .exclude(pk=product.pk)
+        .order_by("sort_order", "name_en")[:RELATED_PRODUCTS_LIMIT]
+    ]
 
     product_schema = {
         "@context": "https://schema.org",
@@ -459,89 +280,65 @@ def product_detail(request, main_slug, sub_slug, product_slug):
         "name": product_name,
         "sku": product.sku,
         "url": request.build_absolute_uri(request.path),
+        "category": subcategory.get_name(language_code),
     }
     if seo_description:
         product_schema["description"] = seo_description
     if product.primary_image:
-        try:
-            product_schema["image"] = [
-                request.build_absolute_uri(product.primary_image.get_rendition("width-1200").url)
-            ]
-        except Exception:
-            product_schema["image"] = [request.build_absolute_uri(product.primary_image.file.url)]
+        product_schema["image"] = [request.build_absolute_uri(image_url(product.primary_image))]
+
+    breadcrumb_schema = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": position,
+                "name": name,
+                "item": request.build_absolute_uri(url),
+            }
+            for position, (name, url) in enumerate(
+                [
+                    (gettext("Product catalog"), localized_reverse("catalog:index", language_code)),
+                    (main_category.get_name(language_code), main_category.get_url(language_code)),
+                    (subcategory.get_name(language_code), subcategory.get_url(language_code)),
+                    (product_name, request.path),
+                ],
+                start=1,
+            )
+        ],
+    }
 
     return render(
         request,
         "catalog/product_detail.html",
         {
             "main_category": main_category,
-            "main_category_name": localized(
-                main_category.name_en,
-                main_category.name_fa,
-                language_code,
-            ),
+            "main_category_name": main_category.get_name(language_code),
+            "main_category_url": main_category.get_url(language_code),
             "subcategory": subcategory,
-            "subcategory_name": localized(
-                subcategory.name_en,
-                subcategory.name_fa,
-                language_code,
-            ),
-            "main_category_url": localized_url(
-                "catalog:main_category_detail",
-                language_code,
-                main_slug=(
-                    main_category.slug_fa or main_category.slug_en
-                    if language_code == "fa"
-                    else main_category.slug_en
-                ),
-            ),
-            "subcategory_url": localized_url(
-                "catalog:subcategory_detail",
-                language_code,
-                main_slug=(
-                    main_category.slug_fa or main_category.slug_en
-                    if language_code == "fa"
-                    else main_category.slug_en
-                ),
-                sub_slug=(
-                    subcategory.slug_fa or subcategory.slug_en
-                    if language_code == "fa"
-                    else subcategory.slug_en
-                ),
-            ),
+            "subcategory_name": subcategory.get_name(language_code),
+            "subcategory_url": subcategory.get_url(language_code),
             "product": product,
             "product_name": product_name,
-            "product_short_description": localized(
-                product.short_description_en,
-                product.short_description_fa,
-                language_code,
-            ),
-            "product_description": localized(
-                product.description_en,
-                product.description_fa,
-                language_code,
-            ),
+            "product_short_description": product.get_short_description(language_code),
+            "product_description": product.get_description(language_code),
             "additional_images": additional_images,
             "specifications": specifications,
-            "product_schema": mark_safe(json.dumps(product_schema, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")),
-            "language_switch_urls": get_language_switch_urls(
-                "catalog:product_detail",
-                {
-                    "en": {
-                        "main_slug": main_category.slug_en,
-                        "sub_slug": subcategory.slug_en,
-                        "product_slug": product.slug_en,
-                    },
-                    "fa": {
-                        "main_slug": main_category.slug_fa or main_category.slug_en,
-                        "sub_slug": subcategory.slug_fa or subcategory.slug_en,
-                        "product_slug": product.slug_fa or product.slug_en,
-                    },
-                },
+            "related_products": related_products,
+            "breadcrumbs": breadcrumbs(
+                language_code,
+                (main_category.get_name(language_code), main_category.get_url(language_code)),
+                (subcategory.get_name(language_code), subcategory.get_url(language_code)),
+                (product_name, request.path),
             ),
+            "og_type": "product",
+            "product_schema": safe_json(product_schema),
+            "breadcrumb_schema": safe_json(breadcrumb_schema),
+            "language_switch_urls": product.get_language_urls(),
             **seo_context(
                 request,
-                seo_title,
+                product.get_seo_title(language_code),
                 seo_description,
                 product.primary_image,
             ),

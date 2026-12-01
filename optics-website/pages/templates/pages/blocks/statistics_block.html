@@ -1,14 +1,14 @@
-<section class="block-statistics section">
+<section class="section statistics">
     <div class="container">
-        {% if value.heading %}<header class="block-section-header block-statistics-header"><h2>{{ value.heading }}</h2></header>{% endif %}
-        <div class="block-statistics-grid">
+        {% if value.heading %}{% include "includes/section_header.html" with heading=value.heading %}{% endif %}
+        <dl class="statistics__grid">
             {% for statistic in value.statistics %}
-                <article class="block-statistic">
-                    <strong class="block-statistic-value">{{ statistic.value }}</strong>
-                    <h3>{{ statistic.label }}</h3>
-                    {% if statistic.description %}<p>{{ statistic.description }}</p>{% endif %}
-                </article>
+                <div class="statistic">
+                    <dt class="statistic__label" dir="auto">{{ statistic.label }}</dt>
+                    <dd class="statistic__value" dir="auto">{{ statistic.value }}</dd>
+                    {% if statistic.description %}<dd class="statistic__text" dir="auto">{{ statistic.description }}</dd>{% endif %}
+                </div>
             {% endfor %}
-        </div>
+        </dl>
     </div>
 </section>

@@ -1,41 +1,49 @@
-{% load wagtailimages_tags wagtailcore_tags %}
-
-<section class="block-product-showcase section" data-showcase="product">
+{% load wagtailimages_tags i18n %}
+{# ``items`` is prepared by ProductShowcaseBlock.get_context (localized, inactive/deleted products removed). #}
+{% if items %}
+<section class="section section--alt showcase showcase--products" data-showcase>
     <div class="container">
-        <header class="block-section-header">
-            <h2>{{ value.heading }}</h2>
-            {% if value.introduction %}<p>{{ value.introduction }}</p>{% endif %}
-        </header>
-        <div class="block-showcase-stage">
-            {% for product in value.products %}
-                {% if product.category.parent %}
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        {% include "pages/blocks/_product_showcase_item.html" with product=product product_name=product.name_fa|default:product.name_en product_description=product.short_description_fa|default:product.short_description_en product_slug=product.slug_fa|default:product.slug_en main_slug=product.category.parent.slug_fa|default:product.category.parent.slug_en sub_slug=product.category.slug_fa|default:product.category.slug_en %}
-                    {% else %}
-                        {% include "pages/blocks/_product_showcase_item.html" with product=product product_name=product.name_en|default:product.name_fa product_description=product.short_description_en|default:product.short_description_fa product_slug=product.slug_en|default:product.slug_fa main_slug=product.category.parent.slug_en|default:product.category.parent.slug_fa sub_slug=product.category.slug_en|default:product.category.slug_fa %}
-                    {% endif %}
-                {% else %}
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        {% include "pages/blocks/_product_showcase_item.html" with product=product product_name=product.name_fa|default:product.name_en product_description=product.short_description_fa|default:product.short_description_en product_slug=product.slug_fa|default:product.slug_en main_slug=product.category.slug_fa|default:product.category.slug_en sub_slug="" %}
-                    {% else %}
-                        {% include "pages/blocks/_product_showcase_item.html" with product=product product_name=product.name_en|default:product.name_fa product_description=product.short_description_en|default:product.short_description_fa product_slug=product.slug_en|default:product.slug_fa main_slug=product.category.slug_en|default:product.category.slug_fa sub_slug="" %}
-                    {% endif %}
-                {% endif %}
+        {% include "includes/section_header.html" with heading=value.heading introduction=value.introduction %}
+
+        <div class="showcase__stage">
+            {% for item in items %}
+                <article class="showcase__panel{% if forloop.first %} is-active{% endif %}" id="{{ block.id|default:'product-showcase' }}-panel-{{ forloop.counter0 }}" role="tabpanel" data-showcase-panel{% if not forloop.first %} hidden{% endif %}>
+                    <div class="showcase__text">
+                        <p class="eyebrow">{{ item.category_name }}</p>
+                        <h3 class="showcase__title" dir="auto">{{ item.name }}</h3>
+                        <p class="showcase__meta"><span>{% trans "SKU" %}</span> <span dir="ltr">{{ item.sku }}</span></p>
+                        {% if item.description %}<p class="showcase__description" dir="auto">{{ item.description|truncatechars:320 }}</p>{% endif %}
+                        <a class="button button--primary" href="{{ item.url }}">
+                            {% trans "View product" %}
+                            {% include "includes/icon.html" with name="arrow-right" class="icon-flip" %}
+                        </a>
+                    </div>
+                    <a class="showcase__media showcase__media--contain" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+                        {% if item.image %}
+                            {% image item.image max-960x680 loading="lazy" alt="" %}
+                        {% else %}
+                            <span class="card__placeholder">{% include "includes/icon.html" with name="image" %}</span>
+                        {% endif %}
+                    </a>
+                </article>
             {% endfor %}
         </div>
-        <div class="block-showcase-picker" role="tablist" aria-label="Choose a product">
-            {% for product in value.products %}
-                <button class="block-showcase-picker-item{% if forloop.first %} is-active{% endif %}" type="button" role="tab" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" data-showcase-trigger="{{ forloop.counter0 }}">
-                    <span class="block-showcase-picker-thumb">
-                        {% if product.primary_image %}{% image product.primary_image fill-240x160 alt="" %}{% endif %}
-                    </span>
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        <span class="block-showcase-picker-label">{{ product.name_fa|default:product.name_en }}</span>
-                    {% else %}
-                        <span class="block-showcase-picker-label">{{ product.name_en|default:product.name_fa }}</span>
-                    {% endif %}
-                </button>
-            {% endfor %}
-        </div>
+
+        {% if items|length > 1 %}
+            <div class="showcase__picker" role="tablist" aria-label="{% trans 'Choose a product' %}">
+                {% for item in items %}
+                    <button class="showcase__tab{% if forloop.first %} is-active{% endif %}" type="button" role="tab"
+                            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                            aria-controls="{{ block.id|default:'product-showcase' }}-panel-{{ forloop.counter0 }}"
+                            tabindex="{% if forloop.first %}0{% else %}-1{% endif %}" data-showcase-trigger>
+                        <span class="showcase__tab-thumb">
+                            {% if item.image %}{% image item.image fill-240x160 loading="lazy" alt="" %}{% endif %}
+                        </span>
+                        <span class="showcase__tab-label" dir="auto">{{ item.name }}</span>
+                    </button>
+                {% endfor %}
+            </div>
+        {% endif %}
     </div>
 </section>
+{% endif %}

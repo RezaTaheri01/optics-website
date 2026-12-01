@@ -1,24 +1,26 @@
 {% load wagtailimages_tags %}
-
-<section class="block-applications section">
+<section class="section applications">
     <div class="container">
-        <header class="block-section-header">
-            <h2>{{ value.heading }}</h2>
-            {% if value.introduction %}<p>{{ value.introduction }}</p>{% endif %}
-        </header>
-        <div class="block-application-grid">
+        {% include "includes/section_header.html" with heading=value.heading introduction=value.introduction %}
+        <ul class="card-grid card-grid--3" role="list">
             {% for application in value.applications %}
-                <article class="block-application-card">
-                    {% image application.image fill-700x500 alt=application.title class="block-application-image" %}
-                    <div class="block-application-card-content">
-                        <h3>{{ application.title }}</h3>
-                        {% if application.description %}<p>{{ application.description }}</p>{% endif %}
-                        {% if application.link_label and application.link_url %}
-                            <a class="block-card-link" href="{{ application.link_url }}">{{ application.link_label }} <span aria-hidden="true">→</span></a>
+                <li>
+                    <article class="card application-card">
+                        {% if application.image %}
+                            <div class="card__media">{% image application.image fill-720x480 loading="lazy" alt="" %}</div>
                         {% endif %}
-                    </div>
-                </article>
+                        <div class="card__body">
+                            <h3 class="card__title" dir="auto">
+                                {% if application.link_url %}<a class="card__link" href="{{ application.link_url }}">{{ application.title }}</a>{% else %}{{ application.title }}{% endif %}
+                            </h3>
+                            {% if application.description %}<p class="card__text" dir="auto">{{ application.description }}</p>{% endif %}
+                            {% if application.link_label and application.link_url %}
+                                <span class="card__cta" aria-hidden="true">{{ application.link_label }}{% include "includes/icon.html" with name="arrow-right" class="icon-flip" %}</span>
+                            {% endif %}
+                        </div>
+                    </article>
+                </li>
             {% endfor %}
-        </div>
+        </ul>
     </div>
 </section>

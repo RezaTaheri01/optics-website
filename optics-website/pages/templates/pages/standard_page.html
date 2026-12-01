@@ -1,12 +1,18 @@
 {% extends "base.html" %}
 
-{% load wagtailcore_tags %}
+{% block body_class %}template-standard-page{% endblock %}
+
+{% block extra_css %}
+    {% include "includes/block_styles.html" %}
+{% endblock %}
 
 {% block content %}
-    <article class="page page-standard">
-        <header class="page-standard-header container">
-            <h1>{{ page.title }}</h1>
-        </header>
+    <article class="page">
+        {% include "includes/page_hero.html" with title=page.title description=page.search_description %}
         {% include "includes/streamfield.html" %}
     </article>
+{% endblock %}
+
+{% block extra_js %}
+    {% include "includes/block_scripts.html" %}
 {% endblock %}

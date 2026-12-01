@@ -38,6 +38,17 @@ class StandardPage(Page):
 # ==================================================
 
 class AboutPage(Page):
+    # Editable content (previously these page types rendered only their title).
+    body = StreamField(
+        PageContentBlock(),
+        blank=True,
+        use_json_field=True,
+    )
+
+    content_panels = Page.content_panels + [
+        FieldPanel("body"),
+    ]
+
     parent_page_types = [
         "home.HomePage",
     ]
@@ -52,6 +63,17 @@ class AboutPage(Page):
 # ==================================================
 
 class ContactPage(Page):
+    # Editable content (previously these page types rendered only their title).
+    body = StreamField(
+        PageContentBlock(),
+        blank=True,
+        use_json_field=True,
+    )
+
+    content_panels = Page.content_panels + [
+        FieldPanel("body"),
+    ]
+
     parent_page_types = [
         "home.HomePage",
     ]
@@ -66,6 +88,17 @@ class ContactPage(Page):
 # ==================================================
 
 class ServicesPage(Page):
+    # Editable content (previously these page types rendered only their title).
+    body = StreamField(
+        PageContentBlock(),
+        blank=True,
+        use_json_field=True,
+    )
+
+    content_panels = Page.content_panels + [
+        FieldPanel("body"),
+    ]
+
     parent_page_types = [
         "home.HomePage",
     ]

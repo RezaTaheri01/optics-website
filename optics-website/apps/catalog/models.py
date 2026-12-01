@@ -1,7 +1,8 @@
-
 # ============================================================
 # Imports
 # ============================================================
+
+from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -18,6 +19,14 @@ from wagtail.admin.panels import (
     InlinePanel,
 )
 from wagtail.fields import RichTextField
+
+from apps.core.i18n import (
+    current_language,
+    language_codes,
+    localized_attr,
+    localized_reverse,
+    localized_slug,
+)
 
 
 # ============================================================
@@ -169,6 +178,50 @@ class Category(models.Model):
         if self.parent_id: # pyright: ignore[reportAttributeAccessIssue]
             return [self.parent, self]
         return [self]
+
+
+    # --------------------------------------------------------
+    # Localized presentation helpers
+    # --------------------------------------------------------
+
+    def get_name(self, language_code=None):
+        return localized_attr(self, "name", language_code or current_language())
+
+    def get_description(self, language_code=None):
+        return localized_attr(self, "description", language_code or current_language())
+
+    def get_seo_title(self, language_code=None):
+        language_code = language_code or current_language()
+        return localized_attr(self, "seo_title", language_code) or self.get_name(language_code)
+
+    def get_seo_description(self, language_code=None):
+        language_code = language_code or current_language()
+        return (
+            localized_attr(self, "seo_description", language_code)
+            or self.get_description(language_code)
+        )
+
+    def get_url(self, language_code=None):
+        """Public catalog URL for this category in ``language_code``."""
+        language_code = language_code or current_language()
+        if self.parent_id:  # pyright: ignore[reportAttributeAccessIssue]
+            return localized_reverse(
+                "catalog:subcategory_detail",
+                language_code,
+                main_slug=localized_slug(self.parent, language_code),
+                sub_slug=localized_slug(self, language_code),
+            )
+        return localized_reverse(
+            "catalog:main_category_detail",
+            language_code,
+            main_slug=localized_slug(self, language_code),
+        )
+
+    def get_absolute_url(self):
+        return self.get_url()
+
+    def get_language_urls(self):
+        return {code: self.get_url(code) for code in language_codes()}
 
 
     def clean(self):
@@ -429,6 +482,56 @@ class Product(ClusterableModel):
         return f"{self.sku} — {self.name_en}"
 
     # --------------------------------------------------------
+    # Localized presentation helpers
+    # --------------------------------------------------------
+
+    def get_name(self, language_code=None):
+        return localized_attr(self, "name", language_code or current_language())
+
+    def get_short_description(self, language_code=None):
+        return localized_attr(self, "short_description", language_code or current_language())
+
+    def get_description(self, language_code=None):
+        return localized_attr(self, "description", language_code or current_language())
+
+    def get_seo_title(self, language_code=None):
+        language_code = language_code or current_language()
+        return localized_attr(self, "seo_title", language_code) or self.get_name(language_code)
+
+    def get_seo_description(self, language_code=None):
+        language_code = language_code or current_language()
+        return (
+            localized_attr(self, "seo_description", language_code)
+            or self.get_short_description(language_code)
+        )
+
+    @property
+    def has_public_url(self):
+        """Product pages live under a subcategory (``main/sub/product``)."""
+        return bool(self.category_id and self.category.parent_id)  # pyright: ignore[reportAttributeAccessIssue]
+
+    def get_url(self, language_code=None):
+        """Public product URL, or ``None`` when the product sits in a main category."""
+        language_code = language_code or current_language()
+        if not self.has_public_url:
+            return None
+        category = self.category
+        return localized_reverse(
+            "catalog:product_detail",
+            language_code,
+            main_slug=localized_slug(category.parent, language_code),
+            sub_slug=localized_slug(category, language_code),
+            product_slug=localized_slug(self, language_code),
+        )
+
+    def get_absolute_url(self):
+        return self.get_url()
+
+    def get_language_urls(self):
+        return {code: self.get_url(code) for code in language_codes()}
+
+
+    # --------------------------------------------------------
     # Wagtail Admin Panels
     # --------------------------------------------------------
 
@@ -602,6 +705,9 @@ class ProductImage(models.Model):
     def __str__(self):
         return f"{self.product.sku} - Image {self.pk}"
 
+    def get_caption(self, language_code=None):
+        return localized_attr(self, "caption", language_code or current_language())
+
     # --------------------------------------------------------
     # Wagtail Admin Panels
     # --------------------------------------------------------
@@ -696,6 +802,12 @@ class SpecificationDefinition(models.Model):
     # Methods
     # --------------------------------------------------------
 
+    def get_name(self, language_code=None):
+        language_code = language_code or current_language()
+        if language_code == "fa":
+            return self.name_fa or self.name
+        return self.name or self.name_fa
+
     def __str__(self):
         if self.unit:
             return f"{self.name} ({self.unit})"
@@ -785,8 +897,6 @@ class ProductSpecification(models.Model):
                 })
 
         elif value_type == SpecificationDefinition.ValueType.DECIMAL:
-            from decimal import Decimal, InvalidOperation
-
             try:
                 number = Decimal(value)
                 if not number.is_finite():

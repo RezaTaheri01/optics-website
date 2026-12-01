@@ -1,229 +1,394 @@
+#
 msgid ""
 msgstr ""
+"Project-Id-Version: optics-website\n"
+"PO-Revision-Date: 2026-12-01 23:00+0330\n"
 "Language: fa\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: apps/catalog/templates/catalog/includes/category_card.html:14
+#, python-format
+msgid "%(counter)s product"
+msgid_plural "%(counter)s products"
+msgstr[0] "%(counter)s محصول"
+msgstr[1] "%(counter)s محصول"
+
+#: search/templates/search/search.html:31
+#, python-format
+msgid "%(counter)s result for “%(query)s”"
+msgid_plural "%(counter)s results for “%(query)s”"
+msgstr[0] "%(counter)s نتیجه برای «%(query)s»"
+msgstr[1] "%(counter)s نتیجه برای «%(query)s»"
+
+#: apps/catalog/templates/catalog/catalog_index.html:37
+#, python-format
+msgid "%(counter)s subcategory"
+msgid_plural "%(counter)s subcategories"
+msgstr[0] "%(counter)s زیردسته"
+msgstr[1] "%(counter)s زیردسته"
+
+#: templates/includes/header.html:5
+#, python-format
+msgid "%(name)s — home"
+msgstr "%(name)s — صفحه اصلی"
+
+#: pages/templates/pages/about_page.html:8
+msgid "About us"
+msgstr "درباره ما"
+
+#: templates/includes/footer.html:74
 msgid "Address"
 msgstr "آدرس"
 
-msgid "All categories"
-msgstr "همه دسته‌بندی‌ها"
-
+#: templates/includes/footer.html:92
 msgid "All rights reserved."
 msgstr "تمامی حقوق محفوظ است."
 
+#: apps/catalog/templates/catalog/product_detail.html:51
+#, python-format
+msgid "Back to %(name)s"
+msgstr "بازگشت به %(name)s"
+
+#: templates/404.html:16
+msgid "Back to home"
+msgstr "بازگشت به صفحه اصلی"
+
+#: templates/includes/footer.html:95
+msgid "Back to top"
+msgstr "بازگشت به بالا"
+
+#: templates/includes/breadcrumbs.html:3
 msgid "Breadcrumb"
 msgstr "مسیر صفحه"
 
-msgid "Browse products"
-msgstr "مشاهده محصولات"
+#: templates/404.html:17
+msgid "Browse the full catalog"
+msgstr "مشاهده کاتالوگ کامل"
 
-msgid "Categories coming soon"
-msgstr "دسته‌بندی‌ها به‌زودی اضافه می‌شوند"
+#: apps/catalog/templates/catalog/catalog_index.html:13
+msgid "Catalog"
+msgstr "کاتالوگ"
 
+#: templates/includes/header.html:54
+msgid "Change language"
+msgstr "تغییر زبان"
+
+#: pages/templates/pages/blocks/category_showcase_block.html:32
+msgid "Choose a category"
+msgstr "انتخاب دسته‌بندی"
+
+#: pages/templates/pages/blocks/product_showcase_block.html:33
+msgid "Choose a product"
+msgstr "انتخاب محصول"
+
+#: templates/includes/header.html:77
+msgid "Close menu"
+msgstr "بستن منو"
+
+#: templates/includes/header.html:91
+msgid "Close search"
+msgstr "بستن جستجو"
+
+#: templates/includes/footer.html:51
 msgid "Contact"
+msgstr "تماس با ما"
+
+#: pages/templates/pages/contact_page.html:13
+msgid "Contact details"
 msgstr "اطلاعات تماس"
 
+#: templates/includes/footer.html:68
 msgid "Email"
 msgstr "ایمیل"
 
+#: config/settings/base.py:144
+msgid "English"
+msgstr "انگلیسی"
+
+#: search/templates/search/search.html:72
+msgid "Enter a product name, SKU or keyword to search."
+msgstr "برای جستجو، نام محصول، کد محصول (SKU) یا کلیدواژه را وارد کنید."
+
+#: apps/catalog/templates/catalog/includes/category_card.html:26
+msgid "Explore"
+msgstr "مشاهده"
+
+#: apps/catalog/templates/catalog/catalog_index.html:50
+#, python-format
+msgid "Explore %(name)s"
+msgstr "مشاهده %(name)s"
+
+#: pages/templates/pages/blocks/category_showcase_block.html:16
 msgid "Explore category"
 msgstr "مشاهده دسته‌بندی"
 
-msgid "Explore our optical and photonics products by category and find the right solutions for your application."
-msgstr "محصولات اپتیک و فوتونیک ما را بر اساس دسته‌بندی بررسی کنید و راهکار مناسب کاربرد خود را بیابید."
-
-msgid "Explore our product categories"
-msgstr "دسته‌بندی محصولات ما را بررسی کنید"
-
-msgid "Explore products"
-msgstr "مشاهده محصولات"
-
-msgid "Explore products organized by subcategory."
-msgstr "محصولات را بر اساس زیر دسته‌بندی بررسی کنید."
-
-msgid "Explore the products available in this subcategory."
-msgstr "محصولات موجود در این زیر دسته‌بندی را بررسی کنید."
-
-msgid "False"
-msgstr "خیر"
-
-msgid "Follow us"
-msgstr "ما را دنبال کنید"
-
-msgid "Home"
-msgstr "صفحه اصلی"
-
-msgid "Hours"
-msgstr "ساعات کاری"
-
-msgid "Image unavailable"
-msgstr "تصویر موجود نیست"
-
-msgid "Language selection"
-msgstr "انتخاب زبان"
-
-msgid "Main category"
-msgstr "دسته اصلی"
-
-msgid "Main navigation"
-msgstr "ناوبری اصلی"
-
-msgid "Mobile"
-msgstr "موبایل"
-
-msgid "Next"
-msgstr "بعدی"
-
-msgid "No image available"
-msgstr "تصویری موجود نیست"
-
-msgid "No products available"
-msgstr "محصولی موجود نیست"
-
-msgid "No results found"
-msgstr "نتیجه‌ای یافت نشد"
-
-msgid "No subcategories yet"
-msgstr "هنوز زیر دسته‌بندی‌ای وجود ندارد"
-
-msgid "Precision optical solutions for research, industry, and innovation."
-msgstr "راهکارهای دقیق اپتیکی برای پژوهش، صنعت و نوآوری."
-
-msgid "Previous"
-msgstr "قبلی"
-
-msgid "Product catalog"
-msgstr "کاتالوگ محصولات"
-
-msgid "Product categories will appear here as they are added."
-msgstr "دسته‌بندی‌های محصولات پس از اضافه شدن در اینجا نمایش داده می‌شوند."
-
-msgid "Product category"
-msgstr "دسته‌بندی محصول"
-
-msgid "Product description"
-msgstr "توضیحات محصول"
-
-msgid "Product images"
-msgstr "تصاویر محصول"
-
-msgid "Product subcategory"
-msgstr "زیر دسته‌بندی محصول"
-
-msgid "Products"
-msgstr "محصولات"
-
-msgid "Quick links"
-msgstr "دسترسی سریع"
-
-msgid "SKU"
-msgstr "کد محصول"
-
-msgid "Search"
-msgstr "جستجو"
-
-msgid "Search pagination"
-msgstr "صفحه‌بندی نتایج جستجو"
-
-msgid "Search query"
-msgstr "عبارت جستجو"
-
-msgid "Search the website"
-msgstr "جستجو در وب‌سایت"
-
-msgid "Show primary image"
-msgstr "نمایش تصویر اصلی"
-
-msgid "Skip to main content"
-msgstr "رفتن به محتوای اصلی"
-
-msgid "Subcategories"
-msgstr "زیر دسته‌بندی‌ها"
-
-msgid "Technical specifications"
-msgstr "مشخصات فنی"
-
-msgid "Telephone"
-msgstr "تلفن"
-
-msgid "There are currently no active product categories to display."
-msgstr "در حال حاضر دسته‌بندی فعالی برای نمایش وجود ندارد."
-
-msgid "There are currently no products available in this subcategory."
-msgstr "در حال حاضر محصولی برای نمایش در این زیر دسته‌بندی وجود ندارد."
-
-msgid "This category does not have any active subcategories yet."
-msgstr "این دسته‌بندی هنوز زیر دسته‌بندی فعالی ندارد."
-
-msgid "True"
-msgstr "بله"
-
-msgid "Try a different search term."
-msgstr "عبارت جستجوی دیگری را امتحان کنید."
-
-msgid "View on map"
-msgstr "مشاهده روی نقشه"
-
-msgid "View product"
-msgstr "مشاهده محصول"
-
-msgid "%(counter)s result"
-msgid_plural "%(counter)s results"
-msgstr[0] "%(counter)s نتیجه"
-msgstr[1] "%(counter)s نتیجه"
-
-msgid "Page %(current)s of %(total)s"
-msgstr "صفحه %(current)s از %(total)s"
-
-msgid "Show product image %(number)s"
-msgstr "نمایش تصویر محصول %(number)s"
-
-msgid "Page not found"
-msgstr "صفحه مورد نظر پیدا نشد."
-
-msgid "Sorry, this page could not be found."
-msgstr "متأسفانه این صفحه پیدا نشد."
-
-msgid "Internal server error"
-msgstr "خطای داخلی سرور"
-
-msgid "Sorry, there seems to be an error. Please try again soon."
-msgstr "متأسفانه خطایی رخ داده است. لطفاً بعداً دوباره تلاش کنید."
-
-msgid "Menu"
-msgstr "منو"
-
-msgid "Mobile navigation"
-msgstr "ناوبری موبایل"
-
-msgid "Product Catalog"
-msgstr "کاتالوگ محصولات"
-
+#: apps/catalog/templates/catalog/catalog_index.html:12
 msgid "Explore our optical and photonics products by category."
 msgstr "محصولات اپتیک و فوتونیک ما را بر اساس دسته‌بندی بررسی کنید."
 
+#: pages/templates/pages/blocks/hero_block.html:4
 msgid "Featured slides"
 msgstr "اسلایدهای ویژه"
 
-msgid "Slide"
-msgstr "اسلاید"
+#: templates/includes/footer.html:11
+msgid "Follow us"
+msgstr "ما را دنبال کنید"
 
-msgid "Slide controls"
-msgstr "کنترل اسلایدها"
+#: templates/includes/footer.html:34
+msgid "Full catalog"
+msgstr "کاتالوگ کامل"
 
-msgid "Choose a slide"
-msgstr "انتخاب اسلاید"
+#: pages/templates/pages/contact_page.html:8
+msgid "Get in touch"
+msgstr "در تماس باشید"
 
-msgid "Previous slide"
-msgstr "اسلاید قبلی"
-
-msgid "Next slide"
-msgstr "اسلاید بعدی"
-
+#: pages/templates/pages/blocks/hero_block.html:7
 msgid "Go to slide"
 msgstr "رفتن به اسلاید"
 
-msgid "of"
-msgstr "از"
+#: templates/includes/breadcrumbs.html:5
+msgid "Home"
+msgstr "صفحه اصلی"
+
+#: templates/includes/footer.html:80
+msgid "Hours"
+msgstr "ساعات کاری"
+
+#: templates/500.html:10
+msgid "Internal server error"
+msgstr "خطای داخلی سرور"
+
+#: templates/includes/header.html:39
+msgid "Language"
+msgstr "زبان"
+
+#: templates/includes/header.html:16
+msgid "Main navigation"
+msgstr "ناوبری اصلی"
+
+#: templates/includes/footer.html:56
+msgid "Mobile"
+msgstr "موبایل"
+
+#: templates/includes/pagination.html:31
+msgid "Next"
+msgstr "بعدی"
+
+#: pages/templates/pages/blocks/hero_block.html:6
+msgid "Next slide"
+msgstr "اسلاید بعدی"
+
+#: apps/catalog/templates/catalog/product_detail.html:62
+msgid "No"
+msgstr "خیر"
+
+#: apps/catalog/templates/catalog/includes/product_gallery.html:26
+msgid "No image available"
+msgstr "تصویری موجود نیست"
+
+#: templates/includes/mega_menu.html:42
+msgid "No product categories are available yet."
+msgstr "هنوز هیچ دسته‌بندی محصولی موجود نیست."
+
+#: apps/catalog/templates/catalog/subcategory_detail.html:52
+msgid "No products are available in this category yet."
+msgstr "هنوز محصولی در این دسته‌بندی موجود نیست."
+
+#: search/templates/search/search.html:65
+msgid "No results found. Try a different keyword or browse the catalog."
+msgstr "نتیجه‌ای یافت نشد. کلیدواژه دیگری را امتحان کنید یا کاتالوگ را مرور کنید."
+
+#: apps/catalog/templates/catalog/main_category_detail.html:28
+msgid "No subcategories are available in this category yet."
+msgstr "هنوز زیردسته‌ای در این دسته‌بندی موجود نیست."
+
+#: templates/includes/header.html:77
+msgid "Open menu"
+msgstr "باز کردن منو"
+
+#: pages/templates/pages/blocks/includes/logo_marquee.html:4
+msgid "Organization logos"
+msgstr "لوگوی سازمان‌ها"
+
+#: templates/includes/pagination.html:20
+msgid "Page"
+msgstr "صفحه"
+
+#: templates/404.html:5
+msgid "Page not found"
+msgstr "صفحه پیدا نشد"
+
+#: templates/includes/pagination.html:4
+msgid "Pagination"
+msgstr "صفحه‌بندی"
+
+#: pages/templates/pages/blocks/hero_block.html:8
+msgid "Pause autoplay"
+msgstr "توقف پخش خودکار"
+
+#: config/settings/base.py:145
+msgid "Persian"
+msgstr "فارسی"
+
+#: pages/templates/pages/contact_page.html:18
+msgid "Phone"
+msgstr "تلفن"
+
+#: templates/includes/footer.html:8
+msgid "Precision optical solutions for research, industry, and innovation."
+msgstr "راهکارهای دقیق اپتیکی برای پژوهش، صنعت و نوآوری."
+
+#: templates/includes/pagination.html:8
+msgid "Previous"
+msgstr "قبلی"
+
+#: pages/templates/pages/blocks/hero_block.html:5
+msgid "Previous slide"
+msgstr "اسلاید قبلی"
+
+#: search/templates/search/search.html:53
+msgid "Product"
+msgstr "محصول"
+
+#: apps/catalog/templates/catalog/catalog_index.html:11
+msgid "Product catalog"
+msgstr "کاتالوگ محصولات"
+
+#: apps/catalog/views.py:150
+msgid "Product Catalog"
+msgstr "کاتالوگ محصولات"
+
+#: apps/catalog/templates/catalog/main_category_detail.html:11
+msgid "Product category"
+msgstr "دسته‌بندی محصول"
+
+#: apps/catalog/templates/catalog/product_detail.html:80
+msgid "Product description"
+msgstr "توضیحات محصول"
+
+#: apps/catalog/templates/catalog/includes/product_gallery.html:33
+msgid "Product images"
+msgstr "تصاویر محصول"
+
+#: templates/includes/footer.html:29
+msgid "Products"
+msgstr "محصولات"
+
+#: templates/includes/footer.html:41
+msgid "Quick links"
+msgstr "دسترسی سریع"
+
+#: pages/templates/pages/contact_page.html:29
+msgid "Quotations"
+msgstr "استعلام قیمت"
+
+#: apps/catalog/templates/catalog/product_detail.html:93
+msgid "Related products"
+msgstr "محصولات مرتبط"
+
+#: apps/catalog/templates/catalog/product_detail.html:46
+msgid "Request a quotation"
+msgstr "درخواست استعلام قیمت"
+
+#: pages/templates/pages/blocks/hero_block.html:9
+msgid "Resume autoplay"
+msgstr "ادامه پخش خودکار"
+
+#: templates/includes/header.html:49
+msgid "Search"
+msgstr "جستجو"
+
+#: templates/includes/header.html:89
+msgid "Search by product name, SKU or keyword…"
+msgstr "جستجو بر اساس نام محصول، کد (SKU) یا کلیدواژه…"
+
+#: templates/includes/header.html:86
+msgid "Search products and pages"
+msgstr "جستجوی محصولات و صفحات"
+
+#: search/templates/search/search.html:5
+#, python-format
+msgid "Search: %(query)s"
+msgstr "جستجو: %(query)s"
+
+#: pages/templates/pages/services_page.html:8
+msgid "Services"
+msgstr "خدمات"
+
+#: apps/catalog/templates/catalog/includes/product_gallery.html:40
+#, python-format
+msgid "Show image %(number)s"
+msgstr "نمایش تصویر %(number)s"
+
+#: apps/catalog/templates/catalog/subcategory_detail.html:35
+#, python-format
+msgid "Showing %(start)s–%(end)s of %(total)s"
+msgstr "نمایش %(start)s تا %(end)s از %(total)s"
+
+#: templates/base.html:61
+msgid "Skip to content"
+msgstr "رفتن به محتوای اصلی"
+
+#: pages/templates/pages/blocks/product_showcase_block.html:14
+msgid "SKU"
+msgstr "کد محصول (SKU)"
+
+#: templates/500.html:33
+msgid "Sorry, there seems to be an error. Please try again soon."
+msgstr "متأسفانه خطایی رخ داده است. لطفاً بعداً دوباره تلاش کنید."
+
+#: templates/404.html:14
+msgid "Sorry, this page could not be found."
+msgstr "متأسفانه این صفحه پیدا نشد."
+
+#: apps/catalog/templates/catalog/main_category_detail.html:16
+msgid "Subcategories"
+msgstr "زیردسته‌ها"
+
+#: templates/includes/mega_menu.html:28
+msgid "Subcategories coming soon."
+msgstr "زیردسته‌ها به‌زودی اضافه می‌شوند."
+
+#: apps/catalog/templates/catalog/includes/product_specifications.html:4
+msgid "Technical specifications"
+msgstr "مشخصات فنی"
+
+#: apps/catalog/templates/catalog/includes/product_specifications.html:7
+#, python-format
+msgid "Technical specifications of %(name)s"
+msgstr "مشخصات فنی %(name)s"
+
+#: templates/includes/footer.html:62
+msgid "Telephone"
+msgstr "تلفن"
+
+#: templates/includes/header.html:71
+msgid "Toggle dark mode"
+msgstr "تغییر حالت تاریک"
+
+#: apps/catalog/templates/catalog/product_detail.html:94
+msgid "View all"
+msgstr "مشاهده همه"
+
+#: apps/catalog/templates/catalog/includes/product_card.html:18
+msgid "View details"
+msgstr "مشاهده جزئیات"
+
+#: templates/includes/footer.html:74
+msgid "View on map"
+msgstr "مشاهده روی نقشه"
+
+#: pages/templates/pages/blocks/product_showcase_block.html:17
+msgid "View product"
+msgstr "مشاهده محصول"
+
+#: pages/templates/pages/contact_page.html:46
+msgid "Working hours"
+msgstr "ساعات کاری"
+
+#: apps/catalog/templates/catalog/product_detail.html:62
+msgid "Yes"
+msgstr "بله"

@@ -1,23 +1,7 @@
-{% load wagtailimages_tags %}
-
-<section class="block-logo-grid section">
+{% load wagtailimages_tags i18n %}
+<section class="section logo-band">
     <div class="container">
-        {% if value.heading or value.introduction %}
-            <header class="block-section-header">
-                {% if value.heading %}<h2>{{ value.heading }}</h2>{% endif %}
-                {% if value.introduction %}<p>{{ value.introduction }}</p>{% endif %}
-            </header>
-        {% endif %}
+        {% include "includes/section_header.html" with heading=value.heading introduction=value.introduction %}
     </div>
-    <div class="block-logo-marquee" data-logo-marquee aria-label="Organization logos">
-        <div class="block-logo-marquee-track">
-            {% for logo_item in value.logos %}
-                <div class="block-logo-marquee-item" title="{{ logo_item.name }}">
-                    {% if logo_item.website_url %}<a href="{{ logo_item.website_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ logo_item.name }}">{% endif %}
-                    {% image logo_item.logo max-500x220 alt=logo_item.name class="block-logo-image" %}
-                    {% if logo_item.website_url %}</a>{% endif %}
-                </div>
-            {% endfor %}
-        </div>
-    </div>
+    {% include "pages/blocks/includes/logo_marquee.html" with logos=value.logos label=value.heading %}
 </section>

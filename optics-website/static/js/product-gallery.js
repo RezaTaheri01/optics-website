@@ -1,32 +1,52 @@
-document.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll("[data-product-gallery]").forEach((gallery) => {
-        const mainImage = gallery.querySelector("#product-main-image");
-        const caption = gallery.querySelector("[data-gallery-caption]");
-        const thumbnails = gallery.querySelectorAll(".product-thumbnail");
+/**
+ * Product gallery: clicking a thumbnail swaps the main image, its alt text and
+ * the caption. The responsive srcset of the primary image is dropped on first
+ * swap so the browser does not keep showing the original picture.
+ */
+(function () {
+    "use strict";
 
-        if (!mainImage || !thumbnails.length) return;
+    document.querySelectorAll("[data-product-gallery]").forEach(function (gallery) {
+        var image = gallery.querySelector("[data-gallery-image]");
+        var caption = gallery.querySelector("[data-gallery-caption]");
+        var thumbs = Array.prototype.slice.call(gallery.querySelectorAll("[data-image]"));
+        if (!image || !thumbs.length) {
+            return;
+        }
 
-        thumbnails.forEach((thumbnail) => {
-            thumbnail.addEventListener("click", () => {
-                const imageUrl = thumbnail.dataset.image;
-                if (!imageUrl) return;
+        function show(thumb) {
+            var src = thumb.getAttribute("data-image");
+            if (!src || src === image.getAttribute("src")) {
+                return;
+            }
+            image.classList.add("is-loading");
+            image.removeAttribute("srcset");
+            image.removeAttribute("sizes");
+            image.removeAttribute("width");
+            image.removeAttribute("height");
+            image.onload = function () {
+                image.classList.remove("is-loading");
+            };
+            image.setAttribute("src", src);
+            image.setAttribute("alt", thumb.getAttribute("data-alt") || "");
 
-                mainImage.src = imageUrl;
-                mainImage.removeAttribute("srcset");
+            if (caption) {
+                var text = thumb.getAttribute("data-caption") || "";
+                caption.textContent = text;
+                caption.hidden = !text;
+            }
 
-                if (caption) {
-                    caption.textContent = thumbnail.dataset.caption || "";
-                    caption.hidden = !caption.textContent;
-                }
+            thumbs.forEach(function (other) {
+                var active = other === thumb;
+                other.classList.toggle("is-active", active);
+                other.setAttribute("aria-pressed", active ? "true" : "false");
+            });
+        }
 
-                thumbnails.forEach((item) => {
-                    item.classList.remove("active");
-                    item.removeAttribute("aria-current");
-                });
-
-                thumbnail.classList.add("active");
-                thumbnail.setAttribute("aria-current", "true");
+        thumbs.forEach(function (thumb) {
+            thumb.addEventListener("click", function () {
+                show(thumb);
             });
         });
     });
-});
+})();

@@ -1,75 +1,107 @@
+/**
+ * Showcase tabs (category / product showcase blocks) and logo marquees.
+ *
+ * Tabs follow the WAI-ARIA tabs pattern: click or arrow keys (mirrored in RTL),
+ * Home/End, roving tabindex. Logo marquees repeat their items for a
+ * seamless loop; the copies are hidden from assistive technology and from the
+ * tab order.
+ */
 (function () {
     "use strict";
 
-    function initShowcases() {
-        document.querySelectorAll("[data-showcase]").forEach((showcase) => {
-            const panels = Array.from(showcase.querySelectorAll("[data-showcase-panel]"));
-            const triggers = Array.from(showcase.querySelectorAll("[data-showcase-trigger]"));
-            if (panels.length < 2 || triggers.length !== panels.length) return;
+    var isRtl = document.documentElement.getAttribute("dir") === "rtl";
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-            function activate(index, moveFocus) {
-                const activeIndex = Math.max(0, Math.min(index, panels.length - 1));
-                panels.forEach((panel, panelIndex) => {
-                    const active = panelIndex === activeIndex;
-                    panel.hidden = !active;
-                    panel.classList.toggle("is-active", active);
-                });
-                triggers.forEach((trigger, triggerIndex) => {
-                    const active = triggerIndex === activeIndex;
-                    trigger.classList.toggle("is-active", active);
-                    trigger.setAttribute("aria-selected", active ? "true" : "false");
-                    trigger.setAttribute("tabindex", active ? "0" : "-1");
-                });
-                if (moveFocus) triggers[activeIndex].focus();
+    function initShowcase(showcase) {
+        var triggers = Array.prototype.slice.call(showcase.querySelectorAll("[data-showcase-trigger]"));
+        var panels = Array.prototype.slice.call(showcase.querySelectorAll("[data-showcase-panel]"));
+        if (triggers.length < 2 || triggers.length !== panels.length) {
+            return;
+        }
+
+        triggers.forEach(function (trigger, index) {
+            if (!trigger.id) {
+                trigger.id = (panels[index].id || "showcase-panel-" + index) + "-tab";
             }
+            panels[index].setAttribute("aria-labelledby", trigger.id);
+        });
 
-            triggers.forEach((trigger, index) => {
-                trigger.addEventListener("click", () => activate(index, false));
-                trigger.addEventListener("keydown", (event) => {
-                    let next = index;
-                    if (event.key === "ArrowRight") next = index + (document.documentElement.dir === "rtl" ? -1 : 1);
-                    else if (event.key === "ArrowLeft") next = index + (document.documentElement.dir === "rtl" ? 1 : -1);
-                    else if (event.key === "Home") next = 0;
-                    else if (event.key === "End") next = triggers.length - 1;
-                    else return;
-                    event.preventDefault();
-                    if (next < 0) next = triggers.length - 1;
-                    if (next >= triggers.length) next = 0;
-                    activate(next, true);
-                });
+        function activate(index, focus) {
+            triggers.forEach(function (trigger, i) {
+                var active = i === index;
+                trigger.classList.toggle("is-active", active);
+                trigger.setAttribute("aria-selected", active ? "true" : "false");
+                trigger.setAttribute("tabindex", active ? "0" : "-1");
+                panels[i].classList.toggle("is-active", active);
+                panels[i].hidden = !active;
             });
-            activate(0, false);
+            if (focus) {
+                triggers[index].focus();
+                triggers[index].scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+            }
+        }
+
+        triggers.forEach(function (trigger, index) {
+            trigger.addEventListener("click", function () {
+                activate(index, false);
+            });
+            trigger.addEventListener("keydown", function (event) {
+                var target = null;
+                var forwardKey = isRtl ? "ArrowLeft" : "ArrowRight";
+                var backKey = isRtl ? "ArrowRight" : "ArrowLeft";
+                if (event.key === forwardKey) {
+                    target = (index + 1) % triggers.length;
+                } else if (event.key === backKey) {
+                    target = (index - 1 + triggers.length) % triggers.length;
+                } else if (event.key === "Home") {
+                    target = 0;
+                } else if (event.key === "End") {
+                    target = triggers.length - 1;
+                }
+                if (target !== null) {
+                    event.preventDefault();
+                    activate(target, true);
+                }
+            });
         });
     }
 
-    function initLogoMarquees() {
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        document.querySelectorAll("[data-logo-marquee]").forEach((marquee) => {
-            const track = marquee.querySelector(".block-logo-marquee-track");
-            if (!track || track.dataset.marqueeReady) return;
-            const originals = Array.from(track.children);
-            if (!originals.length) return;
+    function initMarquee(marquee) {
+        var track = marquee.querySelector(".logo-marquee__track");
+        if (!track || reduceMotion) {
+            return;
+        }
+        var items = Array.prototype.slice.call(track.children);
+        if (items.length < 4) {
+            return; /* Few logos: keep the static, centred row. */
+        }
 
-            // Repeat the original logo set until it is wide enough for a seamless two-part loop.
-            let safety = 0;
-            while (track.scrollWidth < marquee.clientWidth * 1.15 && safety < 8) {
-                originals.forEach((item) => track.appendChild(item.cloneNode(true)));
-                safety += 1;
-            }
-            Array.from(track.children).forEach((item) => {
-                const clone = item.cloneNode(true);
+        /* Measure one set laid out on a single line. */
+        marquee.classList.add("is-animated");
+        var setWidth = track.scrollWidth;
+        if (!setWidth) {
+            marquee.classList.remove("is-animated");
+            return;
+        }
+
+        /* The track scrolls by 50%, so each half must be at least as wide as
+           the viewport: repeat the set r times per half (2r sets in total). */
+        var repeats = Math.max(1, Math.ceil(marquee.clientWidth / setWidth));
+        var copies = repeats * 2 - 1;
+        for (var copy = 0; copy < copies; copy++) {
+            items.forEach(function (item) {
+                var clone = item.cloneNode(true);
                 clone.setAttribute("aria-hidden", "true");
-                clone.querySelectorAll("a, button, [tabindex]").forEach((focusable) => focusable.setAttribute("tabindex", "-1"));
+                clone.querySelectorAll("a, button, [tabindex]").forEach(function (element) {
+                    element.setAttribute("tabindex", "-1");
+                });
                 track.appendChild(clone);
             });
-            track.dataset.marqueeReady = "true";
-        });
+        }
+        /* Constant speed (~40px/s) whatever the number of logos. */
+        track.style.animationDuration = Math.max(20, Math.round((setWidth * repeats) / 40)) + "s";
     }
 
-    function init() {
-        initShowcases();
-        initLogoMarquees();
-    }
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
-    else init();
-}());
+    document.querySelectorAll("[data-showcase]").forEach(initShowcase);
+    document.querySelectorAll("[data-logo-marquee]").forEach(initMarquee);
+})();

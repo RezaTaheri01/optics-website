@@ -1,57 +1,106 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static wagtailcore_tags %}
+
+{% block body_class %}template-product-detail{% endblock %}
+
+{% block structured_data %}
+    <script type="application/ld+json">{{ product_schema }}</script>
+    <script type="application/ld+json">{{ breadcrumb_schema }}</script>
+{% endblock %}
 
 {% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/pages/catalog.css' %}">
     <link rel="stylesheet" href="{% static 'css/pages/product-detail.css' %}">
 {% endblock %}
 
-{% block og_type %}product{% endblock %}
-
 {% block content %}
-<div class="product-detail-page">
-    <div class="container">
-        <nav class="catalog-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
-            <a href="{% url 'catalog:index' %}">{% trans "Product catalog" %}</a>
-            <span aria-hidden="true">/</span>
-            <a href="{{ main_category_url }}">{{ main_category_name }}</a>
-            <span aria-hidden="true">/</span>
-            <a href="{{ subcategory_url }}">{{ subcategory_name }}</a>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">{{ product_name }}</span>
-        </nav>
+    <div class="product-topbar">
+        <div class="container">
+            {% include "includes/breadcrumbs.html" with crumbs=breadcrumbs %}
+        </div>
+    </div>
 
-        <section class="product-detail-main" aria-labelledby="product-title">
-            {% include "includes/catalog/product_gallery.html" %}
-
-            <div class="product-detail-info">
-                <div class="product-detail-category">{{ subcategory_name }}</div>
-                <h1 id="product-title">{{ product_name }}</h1>
-
-                <div class="product-detail-sku">
-                    <span>SKU:</span>
-                    <strong dir="ltr">{{ product.sku }}</strong>
+    <article class="product" aria-labelledby="product-title">
+        <section class="section section--tight">
+            <div class="container product__layout">
+                <div class="product__gallery">
+                    {% include "catalog/includes/product_gallery.html" %}
                 </div>
 
-                {% if product_short_description %}
-                    <div class="product-detail-short-description">
-                        {{ product_short_description|linebreaks }}
+                <div class="product__summary">
+                    <a class="tag" href="{{ subcategory_url }}">{{ subcategory_name }}</a>
+                    <h1 class="product__title" id="product-title" dir="auto">{{ product_name }}</h1>
+                    <p class="product__sku">
+                        <span class="product__sku-label">{% trans "SKU" %}</span>
+                        <span class="product__sku-value" dir="ltr">{{ product.sku }}</span>
+                    </p>
+
+                    {% if product_short_description %}
+                        <p class="product__lead" dir="auto">{{ product_short_description }}</p>
+                    {% endif %}
+
+                    <div class="product__actions">
+                        {% if localized_site.quotation_email %}
+                            <a class="button button--primary" href="mailto:{{ localized_site.quotation_email }}?subject={{ product.sku|urlencode }}%20%E2%80%94%20{{ product_name|urlencode }}">
+                                {% include "includes/icon.html" with name="mail" %}
+                                {% trans "Request a quotation" %}
+                            </a>
+                        {% endif %}
+                        <a class="button button--outline" href="{{ subcategory_url }}">
+                            {% include "includes/icon.html" with name="chevron-left" class="icon-flip" %}
+                            {% blocktrans trimmed with name=subcategory_name %}Back to {{ name }}{% endblocktrans %}
+                        </a>
                     </div>
-                {% endif %}
+
+                    {% if specifications %}
+                        <dl class="product__highlights">
+                            {% for specification in specifications|slice:":4" %}
+                                <div>
+                                    <dt dir="auto">{{ specification.name }}</dt>
+                                    <dd>
+                                        {% if specification.boolean_value is not None %}
+                                            {% if specification.boolean_value %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}
+                                        {% else %}
+                                            <span dir="auto">{{ specification.value }}</span>{% if specification.unit %} <span dir="ltr">{{ specification.unit }}</span>{% endif %}
+                                        {% endif %}
+                                    </dd>
+                                </div>
+                            {% endfor %}
+                        </dl>
+                    {% endif %}
+                </div>
             </div>
         </section>
 
-        {% if product_description %}
-            <section class="product-description-section" aria-labelledby="product-description-title">
-                <h2 id="product-description-title">{% trans "Product description" %}</h2>
-                <div class="product-description-content">
-                    {{ product_description }}
+        {% if product_description or specifications %}
+            <section class="section section--alt">
+                <div class="container product__details">
+                    {% if product_description %}
+                        <section class="product-section" aria-labelledby="product-description-title">
+                            <h2 class="product-section__title" id="product-description-title">{% trans "Product description" %}</h2>
+                            <div class="rich-text" dir="auto">{{ product_description|richtext }}</div>
+                        </section>
+                    {% endif %}
+                    {% include "catalog/includes/product_specifications.html" %}
                 </div>
             </section>
         {% endif %}
+    </article>
 
-        {% include "includes/catalog/product_specifications.html" %}
-    </div>
-</div>
+    {% if related_products %}
+        <section class="section" aria-labelledby="related-heading">
+            <div class="container">
+                {% trans "Related products" as related_heading %}
+                {% trans "View all" as view_all_label %}
+                {% include "includes/section_header.html" with heading=related_heading heading_id="related-heading" link_url=subcategory_url link_label=view_all_label %}
+                <ul class="card-grid card-grid--4" role="list">
+                    {% for card in related_products %}
+                        <li>{% include "catalog/includes/product_card.html" %}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+    {% endif %}
 {% endblock %}
 
 {% block extra_js %}

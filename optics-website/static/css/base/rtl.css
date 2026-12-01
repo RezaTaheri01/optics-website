@@ -1,19 +1,21 @@
+/* Right-to-left refinements. Layout already uses logical properties
+   (margin-inline, inset-inline, text-align: start), so only details that
+   cannot be expressed logically live here. */
 
-/* Right-to-left language support */
-html[dir="rtl"] {
-    direction: rtl;
-    text-align: right;
+[dir="rtl"] body {
+    line-height: 1.85;
 }
 
-/* Left-to-right language support */
-html[dir="ltr"] {
-    direction: ltr;
-    text-align: left;
+/* Numbers, SKUs, phone numbers and e-mail addresses stay LTR inside RTL text. */
+[dir="rtl"] [dir="ltr"] {
+    unicode-bidi: isolate;
 }
 
-/* Form control alignment */
-html[dir="rtl"] input,
-html[dir="rtl"] textarea,
-html[dir="rtl"] select {
-    text-align: right;
+[dir="rtl"] .hero__content,
+[dir="rtl"] .page-hero__inner {
+    text-align: start;
+}
+
+[dir="rtl"] .logo-marquee__track {
+    animation-direction: reverse;
 }

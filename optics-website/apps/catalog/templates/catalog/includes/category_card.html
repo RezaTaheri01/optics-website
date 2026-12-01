@@ -1,0 +1,30 @@
+{% load i18n wagtailimages_tags %}
+{# Context: card = {object, name, description, url, product_count}. #}
+<article class="card category-card">
+    <a class="card__media" href="{{ card.url }}" tabindex="-1" aria-hidden="true">
+        {% if card.object.image %}
+            {% image card.object.image fill-720x480 loading="lazy" alt="" %}
+        {% else %}
+            <span class="card__placeholder">{% include "includes/icon.html" with name="grid" %}</span>
+        {% endif %}
+    </a>
+    <div class="card__body">
+        {% if card.product_count is not None %}
+            <p class="card__meta">
+                {% blocktrans trimmed count counter=card.product_count %}
+                    {{ counter }} product
+                {% plural %}
+                    {{ counter }} products
+                {% endblocktrans %}
+            </p>
+        {% endif %}
+        <h3 class="card__title" dir="auto"><a class="card__link" href="{{ card.url }}">{{ card.name }}</a></h3>
+        {% if card.description %}
+            <p class="card__text" dir="auto">{{ card.description|truncatechars:160 }}</p>
+        {% endif %}
+        <span class="card__cta" aria-hidden="true">
+            {% trans "Explore" %}
+            {% include "includes/icon.html" with name="arrow-right" class="icon-flip" %}
+        </span>
+    </div>
+</article>

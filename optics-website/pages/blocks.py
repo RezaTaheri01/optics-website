@@ -5,6 +5,7 @@ from wagtail.images.blocks import ImageChooserBlock
 from wagtail.snippets.blocks import SnippetChooserBlock
 
 from apps.catalog.models import Category, Product
+from apps.core.i18n import current_language
 
 
 class CatalogSnippetChooserBlock(SnippetChooserBlock):
@@ -225,6 +226,31 @@ class CategoryShowcaseBlock(blocks.StructBlock):
         help_text="Choose between 2 and 8 existing catalog categories.",
     )
 
+    def get_context(self, value, parent_context=None):
+        """Pre-resolve localized names/URLs; skip deleted or inactive categories."""
+        context = super().get_context(value, parent_context=parent_context)
+        request = (parent_context or {}).get("request")
+        language_code = current_language(request)
+        items = []
+        for category in value.get("categories") or []:
+            if not isinstance(category, Category) or not category.active:
+                continue
+            if category.parent_id and not category.parent.active:
+                continue
+            items.append(
+                {
+                    "name": category.get_name(language_code),
+                    "description": category.get_description(language_code),
+                    "url": category.get_url(language_code),
+                    "image": category.image,
+                    "parent_name": category.parent.get_name(language_code)
+                    if category.parent_id
+                    else "",
+                }
+            )
+        context["items"] = items
+        return context
+
     class Meta: # pyright: ignore[reportIncompatibleVariableOverride]
         label = "Category showcase"
         icon = "folder-open-inverse"
@@ -255,6 +281,31 @@ class ProductShowcaseBlock(blocks.StructBlock):
         max_num=6,
         help_text="Choose between 2 and 6 existing catalog products.",
     )
+
+    def get_context(self, value, parent_context=None):
+        """Pre-resolve localized names/URLs; skip deleted or inactive products."""
+        context = super().get_context(value, parent_context=parent_context)
+        request = (parent_context or {}).get("request")
+        language_code = current_language(request)
+        items = []
+        for product in value.get("products") or []:
+            if not isinstance(product, Product) or not product.active:
+                continue
+            category = product.category
+            if not category.active or (category.parent_id and not category.parent.active):
+                continue
+            items.append(
+                {
+                    "name": product.get_name(language_code),
+                    "description": product.get_short_description(language_code),
+                    "sku": product.sku,
+                    "image": product.primary_image,
+                    "url": product.get_url(language_code) or category.get_url(language_code),
+                    "category_name": category.get_name(language_code),
+                }
+            )
+        context["items"] = items
+        return context
 
     class Meta: # pyright: ignore[reportIncompatibleVariableOverride]
         label = "Product showcase"

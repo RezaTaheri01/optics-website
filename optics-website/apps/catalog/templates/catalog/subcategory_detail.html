@@ -1,68 +1,61 @@
 {% extends "base.html" %}
-{% load static wagtailimages_tags i18n %}
+{% load i18n static %}
+
+{% block body_class %}template-subcategory{% endblock %}
 
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'css/pages/catalog.css' %}">
 {% endblock %}
 
 {% block content %}
-<section class="catalog-page section">
-    <div class="container">
-        <nav class="catalog-breadcrumbs" aria-label="{% trans 'Breadcrumb' %}">
-            <a href="{% url 'catalog:index' %}">{% trans "Product catalog" %}</a>
-            <span aria-hidden="true">/</span>
-            <a href="{{ main_category_url }}">{{ main_category_name }}</a>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">{{ subcategory_name }}</span>
-        </nav>
+    {% include "includes/page_hero.html" with title=subcategory_name description=subcategory_description eyebrow=main_category_name crumbs=breadcrumbs %}
 
-        <header class="catalog-subcategory-detail-header">
-            {% if subcategory.image %}
-                <div class="catalog-subcategory-detail-image">
-                    {% image subcategory.image width-1200 alt=subcategory_name %}
-                </div>
+    <section class="section catalog-listing">
+        <div class="container catalog-listing__layout">
+            {% if sibling_categories|length > 1 %}
+                <aside class="catalog-sidebar" aria-labelledby="sidebar-heading">
+                    <h2 class="catalog-sidebar__title" id="sidebar-heading">
+                        <a href="{{ main_category_url }}">{{ main_category_name }}</a>
+                    </h2>
+                    <ul class="catalog-sidebar__list" role="list">
+                        {% for sibling in sibling_categories %}
+                            <li>
+                                <a href="{{ sibling.url }}"{% if sibling.is_current %} aria-current="page"{% endif %}>{{ sibling.name }}</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </aside>
             {% endif %}
 
-            <div class="catalog-subcategory-detail-content">
-                <span class="catalog-eyebrow">{% trans "Product subcategory" %}</span>
-                <h1>{{ subcategory_name }}</h1>
-
-                {% if subcategory_description %}
-                    <p>{{ subcategory_description }}</p>
-                {% endif %}
-
-                <div class="catalog-subcategory-parent">
-                    <span>{% trans "Main category" %}:</span>
-                    <a href="{{ main_category_url }}">{{ main_category_name }}</a>
+            <div class="catalog-listing__main">
+                <div class="listing-toolbar">
+                    <h2 class="listing-toolbar__title">{% trans "Products" %}</h2>
+                    <p class="listing-toolbar__count" aria-live="polite">
+                        {% if page_obj.paginator.count %}
+                            {% blocktrans trimmed with start=page_obj.start_index end=page_obj.end_index total=page_obj.paginator.count %}
+                                Showing {{ start }}–{{ end }} of {{ total }}
+                            {% endblocktrans %}
+                        {% endif %}
+                    </p>
                 </div>
-            </div>
-        </header>
 
-        <section class="catalog-product-section" aria-labelledby="products-heading">
-            <div class="catalog-section-heading">
-                <h2 id="products-heading">{% trans "Products" %}</h2>
-                <p>{% trans "Explore the products available in this subcategory." %}</p>
-            </div>
-
-            {% if products %}
-                <div class="catalog-product-grid">
-                    {% for product in products %}
-                        {% include "includes/catalog/product_card.html" with product=product.object product_name=product.name product_description=product.description product_url=product.url %}
-                    {% endfor %}
-                </div>
-            {% else %}
-                <div class="catalog-products-placeholder">
-                    <div class="catalog-products-placeholder-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" width="48" height="48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect x="8" y="8" width="48" height="48" rx="8" stroke="currentColor" stroke-width="2"/>
-                            <path d="M20 22H44M20 32H44M20 42H36" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        </svg>
+                {% if products %}
+                    <ul class="card-grid card-grid--3" role="list">
+                        {% for card in products %}
+                            <li>{% include "catalog/includes/product_card.html" %}</li>
+                        {% endfor %}
+                    </ul>
+                    {% include "includes/pagination.html" with page_obj=page_obj %}
+                {% else %}
+                    <div class="empty-state">
+                        {% include "includes/icon.html" with name="image" %}
+                        <p>{% trans "No products are available in this category yet." %}</p>
+                        <a class="button button--outline" href="{{ main_category_url }}">
+                            {% blocktrans trimmed with name=main_category_name %}Back to {{ name }}{% endblocktrans %}
+                        </a>
                     </div>
-                    <h3>{% trans "No products available" %}</h3>
-                    <p>{% trans "There are currently no products available in this subcategory." %}</p>
-                </div>
-            {% endif %}
-        </section>
-    </div>
-</section>
+                {% endif %}
+            </div>
+        </div>
+    </section>
 {% endblock %}

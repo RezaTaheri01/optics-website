@@ -1,96 +1,39 @@
-{% load static wagtailcore_tags wagtailuserbar i18n wagtailsettings_tags wagtailimages_tags %}
-
-{% with site_settings=settings.site_settings.SiteSettings %}
-<!DOCTYPE html>
-<html lang="{{ request.LANGUAGE_CODE|default:'en' }}" dir="{{ html_dir|default:'ltr' }}">
+{% load static wagtailcore_tags wagtailuserbar i18n wagtailsettings_tags wagtailimages_tags %}<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE|default:'en' }}" dir="{{ html_dir|default:'ltr' }}" class="no-js">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {# Apply the saved / system theme before first paint to avoid a flash. #}
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var theme = null;
+            root.classList.remove("no-js");
+            try {
+                theme = localStorage.getItem("theme");
+            } catch (error) { /* Storage blocked (privacy mode): fall back to the system preference. */ }
+            if (theme !== "light" && theme !== "dark") {
+                theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            }
+            root.setAttribute("data-theme", theme);
+        })();
+    </script>
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#070c16">
 
-    <title>
-        {% if seo_title %}
-            {{ seo_title }}
-        {% elif page %}
-            {{ page.seo_title|default:page.title }}
-        {% else %}
-            {{ localized_site.company_name|default:"Optics" }}
-        {% endif %}
-        {% block title_suffix %}{% endblock %}
-    </title>
-
-    {% if seo_description %}
-        <meta name="description" content="{{ seo_description|striptags|truncatechars:160 }}">
-    {% elif page and page.search_description %}
-        <meta name="description" content="{{ page.search_description|striptags|truncatechars:160 }}">
-    {% elif localized_site.company_description %}
-        <meta name="description" content="{{ localized_site.company_description|striptags|truncatechars:160 }}">
-    {% elif site_settings.seo_description_en %}
-        <meta name="description" content="{{ site_settings.seo_description_en|striptags|truncatechars:160 }}">
-    {% endif %}
-
+    {% firstof seo_title page.seo_title page.title localized_site.seo_title localized_site.company_name "Optics" as meta_title %}
+    <title>{% block title %}{{ meta_title }}{% endblock %}{% block title_suffix %}{% endblock %}</title>
     <meta name="robots" content="{% block robots %}{{ robots|default:'index, follow' }}{% endblock %}">
+    {% include "includes/seo_meta.html" %}
 
-    <link rel="canonical" href="{{ canonical_url|default:request.build_absolute_uri }}">
-
-    {% if page %}
-        <link rel="alternate"
-              hreflang="{{ page.locale.language_code }}"
-              href="{{ page.full_url }}">
-        {% for translation in page.get_translations.live %}
-            <link rel="alternate"
-                  hreflang="{{ translation.locale.language_code }}"
-                  href="{{ translation.full_url }}">
-        {% endfor %}
-    {% elif language_switch_urls.en or language_switch_urls.fa %}
-        {% if language_switch_urls.en %}
-            <link rel="alternate" hreflang="en" href="{{ request.scheme }}://{{ request.get_host }}{{ language_switch_urls.en }}">
+    {% with site_settings=settings.site_settings.SiteSettings %}
+        {% if site_settings.favicon %}
+            {% image site_settings.favicon fill-64x64 as favicon %}
+            <link rel="icon" href="{{ favicon.url }}">
         {% endif %}
-        {% if language_switch_urls.fa %}
-            <link rel="alternate" hreflang="fa" href="{{ request.scheme }}://{{ request.get_host }}{{ language_switch_urls.fa }}">
-        {% endif %}
-        {% if language_switch_urls.en and language_switch_urls.fa %}
-            <link rel="alternate" hreflang="x-default" href="{{ request.scheme }}://{{ request.get_host }}{{ language_switch_urls.en }}">
-        {% endif %}
-    {% endif %}
-
-    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-    <meta property="og:title" content="{% if seo_title %}{{ seo_title }}{% elif page %}{{ page.seo_title|default:page.title }}{% else %}{{ localized_site.company_name|default:'Optics' }}{% endif %}">
-    {% if seo_description %}
-        <meta property="og:description" content="{{ seo_description|striptags|truncatechars:160 }}">
-    {% elif page and page.search_description %}
-        <meta property="og:description" content="{{ page.search_description|striptags|truncatechars:160 }}">
-    {% elif localized_site.company_description %}
-        <meta property="og:description" content="{{ localized_site.company_description|striptags|truncatechars:160 }}">
-    {% elif site_settings.seo_description_en %}
-        <meta property="og:description" content="{{ site_settings.seo_description_en|striptags|truncatechars:160 }}">
-    {% endif %}
-    <meta property="og:url" content="{{ canonical_url|default:request.build_absolute_uri }}">
-
-    {% if seo_image_url %}
-        <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ seo_image_url }}">
-    {% elif site_settings.seo_image %}
-        {% image site_settings.seo_image width-1200 as og_image %}
-        <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ og_image.url }}">
-    {% endif %}
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{% if seo_title %}{{ seo_title }}{% elif page %}{{ page.seo_title|default:page.title }}{% else %}{{ localized_site.company_name|default:'Optics' }}{% endif %}">
-    {% if seo_description %}
-        <meta name="twitter:description" content="{{ seo_description|striptags|truncatechars:160 }}">
-    {% elif page and page.search_description %}
-        <meta name="twitter:description" content="{{ page.search_description|striptags|truncatechars:160 }}">
-    {% elif localized_site.company_description %}
-        <meta name="twitter:description" content="{{ localized_site.company_description|striptags|truncatechars:160 }}">
-    {% elif site_settings.seo_description_en %}
-        <meta name="twitter:description" content="{{ site_settings.seo_description_en|striptags|truncatechars:160 }}">
-    {% endif %}
-    {% if seo_image_url %}
-        <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{{ seo_image_url }}">
-    {% endif %}
-
-    {% if site_settings.favicon %}
-        {% image site_settings.favicon fill-64x64 as favicon %}
-        <link rel="icon" href="{{ favicon.url }}">
-    {% endif %}
+    {% endwith %}
 
     {% if organization_schema %}
         <script type="application/ld+json">{{ organization_schema }}</script>
@@ -98,54 +41,37 @@
     {% if website_schema %}
         <script type="application/ld+json">{{ website_schema }}</script>
     {% endif %}
-    {% if product_schema %}
-        <script type="application/ld+json">{{ product_schema }}</script>
-    {% endif %}
+    {% block structured_data %}{% endblock %}
 
-    {% if request.in_preview_panel %}<base target="_blank">{% endif %}
-
+    {# Design system: tokens → base → layout → shared components. #}
     <link rel="stylesheet" href="{% static 'css/base/variables.css' %}">
     <link rel="stylesheet" href="{% static 'css/base/reset.css' %}">
     <link rel="stylesheet" href="{% static 'css/base/typography.css' %}">
     <link rel="stylesheet" href="{% static 'css/base/global.css' %}">
-    <link rel="stylesheet" href="{% static 'css/base/rtl.css' %}">
     <link rel="stylesheet" href="{% static 'css/layout/container.css' %}">
     <link rel="stylesheet" href="{% static 'css/layout/header.css' %}">
     <link rel="stylesheet" href="{% static 'css/layout/navigation.css' %}">
     <link rel="stylesheet" href="{% static 'css/layout/footer.css' %}">
-
-    <link rel="stylesheet" href="{% static 'css/blocks/hero.css' %}">
-    <link rel="stylesheet" href="{% static 'css/blocks/rich-text.css' %}">
-    <link rel="stylesheet" href="{% static 'css/blocks/image-text.css' %}">
-    <link rel="stylesheet" href="{% static 'css/blocks/category-showcase.css' %}">
-    <link rel="stylesheet" href="{% static 'css/blocks/product-showcase.css' %}">
-    <link rel="stylesheet" href="{% static 'css/blocks/partnership.css' %}">
-    <link rel="stylesheet" href="{% static 'css/blocks/applications.css' %}">
-    <link rel="stylesheet" href="{% static 'css/blocks/statistics.css' %}">
-    <link rel="stylesheet" href="{% static 'css/blocks/logo-grid.css' %}">
-    <link rel="stylesheet" href="{% static 'css/blocks/call-to-action.css' %}">
-    <link rel="stylesheet" href="{% static 'css/blocks/quote-request-cta.css' %}">
-    <link rel="stylesheet" href="{% static 'css/pages/search.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components/components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base/rtl.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
 
 <body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#main-content">{% trans "Skip to content" %}</a>
+
     {% wagtailuserbar %}
+
     {% include "includes/header.html" %}
 
-    <a class="skip-link" href="#main-content">{% trans "Skip to main content" %}</a>
-
-    <main id="main-content" tabindex="-1">
+    <main id="main-content" class="site-main" tabindex="-1">
         {% block content %}{% endblock %}
     </main>
 
     {% include "includes/footer.html" %}
 
-    <script src="{% static 'js/config.js' %}" defer></script>
-    <script src="{% static 'js/products-menu.js' %}" defer></script>
-    <script src="{% static 'js/hero-carousel.js' %}" defer></script>
-    <script src="{% static 'js/showcase.js' %}" defer></script>
+    <script src="{% static 'js/theme.js' %}" defer></script>
+    <script src="{% static 'js/navigation.js' %}" defer></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>
-{% endwith %}

@@ -1,75 +1,33 @@
 {% extends "base.html" %}
-{% load static wagtailimages_tags i18n %}
+{% load i18n static %}
+
+{% block body_class %}template-main-category{% endblock %}
 
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'css/pages/catalog.css' %}">
 {% endblock %}
 
 {% block content %}
-<section class="catalog-page section">
-    <div class="container">
-        <nav class="catalog-breadcrumbs" aria-label="{% trans 'Breadcrumb' %}">
-            <a href="{% url 'catalog:index' %}">{% trans "Product catalog" %}</a>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">{{ main_category_name }}</span>
-        </nav>
+    {% trans "Product category" as category_eyebrow %}
+    {% include "includes/page_hero.html" with title=main_category_name description=main_category_description eyebrow=category_eyebrow crumbs=breadcrumbs %}
 
-        <header class="catalog-detail-header">
-            {% if main_category.image %}
-                <div class="catalog-detail-image">
-                    {% image main_category.image width-1200 alt=main_category_name %}
-                </div>
-            {% endif %}
-            <div class="catalog-detail-header-content">
-                <span class="catalog-eyebrow">{% trans "Product category" %}</span>
-                <h1>{{ main_category_name }}</h1>
-                {% if main_category_description %}
-                    <p>{{ main_category_description }}</p>
-                {% endif %}
-            </div>
-        </header>
-
-        <section class="catalog-detail-section" aria-labelledby="subcategory-heading">
-            <div class="catalog-section-heading">
-                <h2 id="subcategory-heading">{% trans "Subcategories" %}</h2>
-                <p>{% trans "Explore products organized by subcategory." %}</p>
-            </div>
+    <section class="section" aria-labelledby="subcategories-heading">
+        <div class="container">
+            {% trans "Subcategories" as subcategories_heading %}
+            {% include "includes/section_header.html" with heading=subcategories_heading heading_id="subcategories-heading" %}
 
             {% if subcategories %}
-                <div class="catalog-subcategory-grid">
-                    {% for subcategory in subcategories %}
-                        <article class="catalog-subcategory-card">
-                            <a class="catalog-subcategory-card-image" href="{{ subcategory.url }}"
-                               aria-label="{{ subcategory.name }}">
-                                {% if subcategory.object.image %}
-                                    {% image subcategory.object.image fill-640x420 alt=subcategory.image_alt %}
-                                {% else %}
-                                    <div class="catalog-category-placeholder">
-                                        <span>{% trans "Image unavailable" %}</span>
-                                    </div>
-                                {% endif %}
-                            </a>
-
-                            <div class="catalog-subcategory-card-content">
-                                <h3>{{ subcategory.name }}</h3>
-                                {% if subcategory.description %}
-                                    <p>{{ subcategory.description }}</p>
-                                {% endif %}
-                                <a class="catalog-category-link" href="{{ subcategory.url }}">
-                                    {% trans "Explore products" %}
-                                    <span aria-hidden="true">→</span>
-                                </a>
-                            </div>
-                        </article>
+                <ul class="card-grid card-grid--3" role="list">
+                    {% for card in subcategories %}
+                        <li>{% include "catalog/includes/category_card.html" %}</li>
                     {% endfor %}
-                </div>
+                </ul>
             {% else %}
-                <div class="catalog-empty-state">
-                    <h3>{% trans "No subcategories yet" %}</h3>
-                    <p>{% trans "This category does not have any active subcategories yet." %}</p>
+                <div class="empty-state">
+                    {% include "includes/icon.html" with name="grid" %}
+                    <p>{% trans "No subcategories are available in this category yet." %}</p>
                 </div>
             {% endif %}
-        </section>
-    </div>
-</section>
+        </div>
+    </section>
 {% endblock %}

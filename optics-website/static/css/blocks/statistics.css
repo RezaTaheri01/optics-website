@@ -1,8 +1,0 @@
-.block-statistics { color: #fff; background: linear-gradient(120deg, #123b5d, #1f628c); }
-.block-statistics-header h2 { color: #fff; }
-.block-statistics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
-.block-statistic { padding: clamp(1rem, 3vw, 2rem); text-align: center; border: 1px solid rgb(255 255 255 / 20%); border-radius: var(--radius-md); background: rgb(255 255 255 / 5%); }
-.block-statistic-value { display: block; margin-bottom: .65rem; color: #b8e5fa; font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1; }
-.block-statistic h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
-.block-statistic p { margin: 0; color: rgb(255 255 255 / 75%); font-size: .92rem; }
-@media (max-width: 900px) { .block-statistics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

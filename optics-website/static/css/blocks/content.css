@@ -1,0 +1,107 @@
+/* Content blocks: rich text, image + text, statistics, applications. */
+
+/* ---------- Image + text ---------- */
+.image-text__layout {
+    display: grid;
+    align-items: center;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+}
+
+@media (min-width: 900px) {
+    .image-text__layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .image-text__layout--right .image-text__media {
+        order: 2;
+    }
+}
+
+.image-text__media {
+    position: relative;
+}
+
+.image-text__media img {
+    width: 100%;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+}
+
+.image-text__media::before {
+    content: "";
+    position: absolute;
+    inset: auto -14px -14px auto;
+    z-index: -1;
+    inline-size: 55%;
+    block-size: 55%;
+    border-radius: var(--radius-lg);
+    background: var(--gradient-spectrum);
+    opacity: .35;
+}
+
+[dir="rtl"] .image-text__media::before {
+    inset: auto auto -14px -14px;
+}
+
+.image-text__title {
+    margin-block-end: var(--space-5);
+    font-size: var(--text-3xl);
+}
+
+/* ---------- Statistics ---------- */
+.statistics {
+    background: var(--color-surface-2);
+    border-block: 1px solid var(--color-border);
+}
+
+.statistics__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 1px;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-border);
+}
+
+.statistic {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    background: var(--color-surface);
+}
+
+/* Value first visually; label stays first for screen readers (dt before dd). */
+.statistic__value {
+    order: -1;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: var(--text-3xl);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.03em;
+}
+
+.statistic__label {
+    color: var(--color-heading);
+    font-weight: 650;
+}
+
+.statistic__text {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+}
+
+/* ---------- Applications ---------- */
+.application-card .card__media {
+    aspect-ratio: 3 / 2;
+}
+
+.application-card:not(:has(.card__media)) {
+    border-block-start: 3px solid transparent;
+    border-image: var(--gradient-spectrum) 1;
+    border-image-slice: 1 0 0 0;
+}

@@ -1,110 +1,97 @@
-{% load wagtailimages_tags i18n %}
-
+{% load i18n wagtailimages_tags %}
 <footer class="site-footer">
-    <div class="container footer-main">
-        <section class="footer-company" aria-labelledby="footer-company-heading">
-            <h2 id="footer-company-heading" class="footer-company-name">
-                {{ localized_site.company_name|default:"Physics Optics" }}
-            </h2>
-            <p class="footer-company-description" dir="auto">
-                {{ localized_site.footer_description|default:localized_site.company_description }}{% if not localized_site.footer_description and not localized_site.company_description %}{% trans "Precision optical solutions for research, industry, and innovation." %}{% endif %}
+    <div class="site-footer__spectrum" aria-hidden="true"></div>
+    <div class="container site-footer__main">
+        <section class="site-footer__brand" aria-labelledby="footer-company-heading">
+            <h2 id="footer-company-heading" class="site-footer__company">{{ localized_site.company_name|default:"Optics" }}</h2>
+            <p class="site-footer__description" dir="auto">
+                {% if localized_site.footer_description %}{{ localized_site.footer_description }}{% elif localized_site.company_description %}{{ localized_site.company_description }}{% else %}{% trans "Precision optical solutions for research, industry, and innovation." %}{% endif %}
             </p>
-        </section>
-
-        <section class="footer-contact" aria-labelledby="footer-contact-heading">
-            <h2 id="footer-contact-heading">{% trans "Contact" %}</h2>
-
-            {% if localized_site.mobile_phone %}
-                <p class="footer-contact-item">
-                    <span>{% trans "Mobile" %}:</span>
-                    <a href="tel:{{ localized_site.mobile_phone }}" dir="ltr">{{ localized_site.mobile_phone }}</a>
-                </p>
-            {% endif %}
-
-            {% if localized_site.telephone %}
-                <p class="footer-contact-item">
-                    <span>{% trans "Telephone" %}:</span>
-                    <a href="tel:{{ localized_site.telephone }}" dir="ltr">{{ localized_site.telephone }}</a>
-                </p>
-            {% endif %}
-
-            {% if localized_site.email %}
-                <p class="footer-contact-item">
-                    <span>{% trans "Email" %}:</span>
-                    <a href="mailto:{{ localized_site.email }}" dir="ltr">{{ localized_site.email }}</a>
-                </p>
-            {% endif %}
-
-            {% if localized_site.address %}
-                <address class="footer-address" dir="auto">
-                    <span class="footer-contact-label">{% trans "Address" %}:</span>
-                    {{ localized_site.address }}
-                </address>
-            {% endif %}
-
-            {% if localized_site.working_hours %}
-                <p class="footer-working-hours" dir="auto">
-                    <span class="footer-contact-label">{% trans "Hours" %}:</span>
-                    {{ localized_site.working_hours }}
-                </p>
-            {% endif %}
-
-            {% if site_settings.latitude != None and site_settings.longitude != None %}
-                <p class="footer-map-link">
-                    <a href="https://www.google.com/maps/search/?api=1&amp;query={{ site_settings.latitude }},{{ site_settings.longitude }}"
-                       target="_blank" rel="noopener noreferrer">
-                        {% trans "View on map" %}
-                    </a>
-                </p>
-            {% endif %}
-        </section>
-
-        <nav class="footer-links" aria-labelledby="footer-links-heading">
-            <h2 id="footer-links-heading">{% trans "Quick links" %}</h2>
-            {% if footer_links %}
-                <ul>
-                    {% for link in footer_links %}
-                        <li><a href="{{ link.url }}">{{ link.label }}</a></li>
+            {% if social_links %}
+                <ul class="social-links" role="list" aria-label="{% trans 'Follow us' %}">
+                    {% for social in social_links %}
+                        <li>
+                            <a class="social-links__link" href="{{ social.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ social.label }}" title="{{ social.label }}">
+                                {% if social.icon %}
+                                    {% image social.icon fill-40x40 alt="" %}
+                                {% else %}
+                                    {% include "includes/icon.html" with name=social.icon_name %}
+                                {% endif %}
+                            </a>
+                        </li>
                     {% endfor %}
                 </ul>
             {% endif %}
-        </nav>
+        </section>
 
         {% if header_categories %}
-            <nav class="footer-products" aria-labelledby="footer-products-heading">
-                <h2 id="footer-products-heading">{% trans "Products" %}</h2>
-                <ul>
+            <nav class="site-footer__column" aria-labelledby="footer-products-heading">
+                <h2 id="footer-products-heading" class="site-footer__heading">{% trans "Products" %}</h2>
+                <ul role="list">
                     {% for category in header_categories %}
                         <li><a href="{{ category.url }}">{{ category.name }}</a></li>
+                    {% endfor %}
+                    <li><a href="{{ catalog_url }}">{% trans "Full catalog" %}</a></li>
+                </ul>
+            </nav>
+        {% endif %}
+
+        {% if footer_links %}
+            <nav class="site-footer__column" aria-labelledby="footer-links-heading">
+                <h2 id="footer-links-heading" class="site-footer__heading">{% trans "Quick links" %}</h2>
+                <ul role="list">
+                    {% for link in footer_links %}
+                        <li><a href="{{ link.url }}">{{ link.label }}</a></li>
                     {% endfor %}
                 </ul>
             </nav>
         {% endif %}
 
-        {% if social_links %}
-            <section class="footer-social" aria-labelledby="footer-social-heading">
-                <h2 id="footer-social-heading">{% trans "Follow us" %}</h2>
-                <ul>
-                    {% for social in social_links %}
-                        <li>
-                            <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer">
-                                {% if social.icon %}
-                                    {% image social.icon width-32 alt="" %}
-                                {% endif %}
-                                <span>{{ social.label }}</span>
-                            </a>
-                        </li>
-                    {% endfor %}
-                </ul>
-            </section>
-        {% endif %}
+        <section class="site-footer__column site-footer__contact" aria-labelledby="footer-contact-heading">
+            <h2 id="footer-contact-heading" class="site-footer__heading">{% trans "Contact" %}</h2>
+            <ul class="contact-list" role="list">
+                {% if localized_site.mobile_phone %}
+                    <li>
+                        {% include "includes/icon.html" with name="phone" %}
+                        <span><span class="visually-hidden">{% trans "Mobile" %}: </span><a href="tel:{{ localized_site.mobile_phone }}" dir="ltr">{{ localized_site.mobile_phone }}</a></span>
+                    </li>
+                {% endif %}
+                {% if localized_site.telephone %}
+                    <li>
+                        {% include "includes/icon.html" with name="phone" %}
+                        <span><span class="visually-hidden">{% trans "Telephone" %}: </span><a href="tel:{{ localized_site.telephone }}" dir="ltr">{{ localized_site.telephone }}</a></span>
+                    </li>
+                {% endif %}
+                {% if localized_site.email %}
+                    <li>
+                        {% include "includes/icon.html" with name="mail" %}
+                        <span><span class="visually-hidden">{% trans "Email" %}: </span><a href="mailto:{{ localized_site.email }}" dir="ltr">{{ localized_site.email }}</a></span>
+                    </li>
+                {% endif %}
+                {% if localized_site.address %}
+                    <li>
+                        {% include "includes/icon.html" with name="map-pin" %}
+                        <address dir="auto"><span class="visually-hidden">{% trans "Address" %}: </span>{{ localized_site.address|linebreaksbr }}{% if localized_site.map_url %}<br><a href="{{ localized_site.map_url }}" target="_blank" rel="noopener noreferrer">{% trans "View on map" %}</a>{% endif %}</address>
+                    </li>
+                {% endif %}
+                {% if localized_site.working_hours %}
+                    <li>
+                        {% include "includes/icon.html" with name="clock" %}
+                        <span dir="auto"><span class="visually-hidden">{% trans "Hours" %}: </span>{{ localized_site.working_hours }}</span>
+                    </li>
+                {% endif %}
+            </ul>
+        </section>
     </div>
 
-    <div class="container footer-copyright">
-        {% if localized_site.copyright %}
-            {{ localized_site.copyright }}
-        {% else %}
-            {% now "Y" %} — {% trans "All rights reserved." %}
-        {% endif %}
+    <div class="container site-footer__bottom">
+        <p>
+            {% if localized_site.copyright %}
+                {{ localized_site.copyright }}
+            {% else %}
+                © {% now "Y" %} {{ localized_site.company_name|default:"Optics" }} — {% trans "All rights reserved." %}
+            {% endif %}
+        </p>
+        <a class="site-footer__top" href="#main-content">{% trans "Back to top" %} ↑</a>
     </div>
 </footer>

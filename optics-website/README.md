@@ -21,6 +21,7 @@ The project keeps the existing Wagtail content model and catalog architecture wh
 config/                 Django settings, URLs, WSGI, SEO endpoints
 home/                   Wagtail homepage
 pages/                  Wagtail page types and StreamField blocks
+apps/core/              Shared i18n/SEO helpers and template tags (core_tags)
 apps/catalog/           Categories, products, specifications, images
 apps/site_settings/     Site-wide Wagtail settings and navigation
 apps/quotes/            Quote app integration point
@@ -28,8 +29,9 @@ apps/partnerships/      Partnership app integration point
 apps/news/              News app integration point
 apps/newsletter/        Newsletter app integration point
 search/                 Site and product search
-templates/              Shared templates and catalog components
-static/                 CSS and JavaScript
+templates/              base.html, 404/500 and shared partials (templates/includes/)
+static/                 CSS (base/layout/components/blocks/pages) and JavaScript
+scripts/                Developer tools (i18n_audit.py)
 locale/                 English/Persian Django translation catalogs
 media/                  Existing required media assets
 docker-entrypoint.sh    Production startup script
@@ -76,6 +78,15 @@ python manage.py compilemessages
 
 The repository already contains compiled catalogs.
 
+Audit templates and catalogs for untranslated strings and missing msgids:
+
+```bash
+python3 scripts/i18n_audit.py .
+```
+
+It reports hard-coded text and `alt`/`title`/`placeholder`/`aria-label`
+values with `file:line`, plus msgids missing from (or obsolete in) each `.po`.
+
 ## Local development
 
 Create an environment:
@@ -110,10 +121,10 @@ Check the project:
 python manage.py check
 ```
 
-Run tests:
+Run tests (SQLite, no PostgreSQL needed):
 
 ```bash
-python manage.py test
+DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 ```
 
 Start the development server:
@@ -227,14 +238,27 @@ Catalog queries use `select_related`, `prefetch_related`, and targeted indexes w
 
 ## Search
 
+Search is localized: `/en/search/` and `/fa/search/`. The historical `/search/`
+URL redirects to the visitor's language and keeps the query string.
+
 The search endpoint combines:
 
-- Wagtail page search
-- active catalog products
+- active catalog products (active category chain), listed first
+- Wagtail page search filtered to the current locale
 
 Product search covers SKU, bilingual names, and short descriptions.
 
 Search results are paginated and marked `noindex`.
+
+## Theme and dark mode
+
+- All colours are CSS custom properties in `static/css/base/variables.css`;
+  `[data-theme="dark"]` overrides the same tokens. Add new colours there only.
+- An inline script in `templates/base.html` applies the saved theme
+  (`localStorage.theme`) or the OS preference before first paint.
+- `static/js/theme.js` powers the header toggle and follows OS changes until
+  the visitor chooses a theme.
+- RTL uses logical CSS properties; add `.icon-flip` to directional icons.
 
 ## Accessibility
 
@@ -312,11 +336,14 @@ The test suite covers existing catalog model validation and adds coverage for:
 - Persian slug fallback
 - sitemap and robots endpoints
 - specification validation, including negative integers
+- language switcher, localized search and legacy redirect, pagination,
+  showcase filtering, rich text rendering, dark-mode shell, RTL, 404/500
+  (`apps/core/tests.py`)
 
 Run:
 
 ```bash
-python manage.py test
+DJANGO_SETTINGS_MODULE=config.settings.test python manage.py test
 ```
 
 ## Production verification
@@ -327,7 +354,7 @@ Before deployment:
 python manage.py check --deploy --settings=config.settings.production
 python manage.py migrate --settings=config.settings.production
 python manage.py collectstatic --noinput --settings=config.settings.production
-python manage.py test --settings=config.settings.development
+python manage.py test --settings=config.settings.test
 ```
 
 Also verify:
@@ -351,6 +378,10 @@ Historical migrations are intentionally preserved.
 
 A new catalog migration adds justified database indexes for common category/product listing queries.
 
+The December 2026 pass adds two additive migrations: `home/0004_alter_homepage_body`
+(pre-existing model drift) and `pages/0005_…` (optional `body` StreamField on
+About, Contact and Services pages).
+
 Do not delete or squash historical migrations unless a separate migration strategy is planned and tested.
 
 ## Security notes
@@ -372,12 +403,7 @@ Production settings enforce:
 Review CSP and deployment-specific proxy settings before enabling a strict site-wide policy.
 
 
-## Refactor notes (December 2026)
+## Changes
 
-- Fixed category showcase rendering for top-level categories that have no parent.
-- Fixed product showcase rendering for products attached directly to a top-level category.
-- Improved shared color tokens and global typography/button styling.
-- Refined home hero, header, and product navigation styling toward a clean scientific equipment catalog.
-- Removed the local `.env` from the cleaned package. Recreate it from `.env.example` and use your own secrets.
-
-**Validation note:** automated Django checks could not be run in the current environment because Django is not installed here. Run `python manage.py check` and `python manage.py test` inside your project's virtual environment after installing requirements.
+See `CHANGELOG.md` for the December 2026 audit, redesign, dark mode, i18n
+report, bug list and follow-ups.
