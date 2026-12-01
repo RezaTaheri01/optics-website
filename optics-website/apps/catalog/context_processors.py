@@ -34,7 +34,7 @@ def product_navigation(request):
         main_url = reverse("catalog:main_category_detail", kwargs={"main_slug": main_slug})
 
         subcategories = []
-        for child in category.children.all():
+        for child in category.children.all(): # pyright: ignore[reportAttributeAccessIssue]
             if is_persian:
                 sub_slug = child.slug_fa or child.slug_en
                 sub_name = child.name_fa or child.name_en

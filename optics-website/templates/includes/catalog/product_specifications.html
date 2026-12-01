@@ -1,0 +1,56 @@
+{% load i18n %}
+
+{% if product.specifications.all %}
+    <section
+        class="product-specifications-section"
+        aria-labelledby="product-specifications-title"
+    >
+        <h2 id="product-specifications-title">
+            {% if request.LANGUAGE_CODE == "fa" %}
+                مشخصات فنی
+            {% else %}
+                Technical Specifications
+            {% endif %}
+        </h2>
+
+        <div class="product-specifications-table-wrapper">
+            <table class="product-specifications-table">
+                <tbody>
+                    {% for specification in product.specifications.all %}
+                        <tr>
+                            <th scope="row">
+                                {% if request.LANGUAGE_CODE == "fa" %}
+                                    {{ specification.definition.name_fa|default:specification.definition.name }}
+                                {% else %}
+                                    {{ specification.definition.name }}
+                                {% endif %}
+                            </th>
+
+                            <td>
+                                {% if specification.definition.value_type == "boolean" %}
+                                    {% if specification.value|lower == "true" %}
+                                        <span class="specification-boolean specification-boolean-true" aria-label="True">
+                                            ✓
+                                        </span>
+                                    {% else %}
+                                        <span class="specification-boolean specification-boolean-false" aria-label="False">
+                                            ✗
+                                        </span>
+                                    {% endif %}
+                                {% else %}
+                                    {{ specification.value }}
+
+                                    {% if specification.definition.unit %}
+                                        <span class="specification-unit">
+                                            {{ specification.definition.unit }}
+                                        </span>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endif %}

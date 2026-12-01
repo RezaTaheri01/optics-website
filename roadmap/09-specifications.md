@@ -4,71 +4,85 @@
 Build flexible technical specifications without adding a database column for every possible optical parameter.
 
 ## Inspiration
-- **Thorlabs:** technical specification tables are the primary inspiration.
-- **phy-labs:** scientific/technical product presentation.
+- **Thorlabs:** Technical specification tables as the primary inspiration.
+- **phy-labs:** Scientific and technical product presentation.
 
 ## Models
 
 ### SpecificationDefinition
 - name
+- name_fa
 - slug
 - unit
 - value_type
 - description
-
-### CategorySpecification
-- category
-- definition
-- sort_order
-- required
+- description_fa
 
 ### ProductSpecification
 - product
 - definition
 - value
 
-## Value types
+## Value Types
 - text
 - integer
 - decimal
 - boolean
 
-## Example
-```text
-Lasers
-  Wavelength        nm      decimal
-  Output Power      mW      decimal
-  Beam Diameter     mm      decimal
-  Divergence        mrad    decimal
-```
+## Design
+- Specifications are defined globally, not per category.
+- Editors can create reusable specification definitions.
+- Each product can independently select the specifications it needs.
+- Specifications are assigned directly to products.
+- No CategorySpecification model or category-based specification assignments.
 
-## Product
-```text
-Wavelength = 532
-Output Power = 100
-Beam Diameter = 1.2
-```
+## Example Definitions
+
+| Specification | Unit | Type |
+|---|---|---|
+| Wavelength | nm | Decimal |
+| Output Power | mW | Decimal |
+| Beam Diameter | mm | Decimal |
+| Divergence | mrad | Decimal |
+
+## Example Product Values
+
+**Nd:YAG Laser**
+
+| Specification | Value |
+|---|---|
+| Wavelength | 532 nm |
+| Output Power | 100 mW |
+| Beam Diameter | 1.2 mm |
 
 ## Rules
 - Do not put all specifications into one JSONField.
 - Do not build a full unit conversion engine initially.
 - Technical values are language-independent.
 - Specification labels can be localized.
+- Allow different products to use different specifications.
+- Empty optional specification values are allowed.
+- Validate values according to their defined value type.
+- Prevent duplicate specification definitions on the same product.
 
 ## Tasks
-- [ ] Create definition model.
-- [ ] Create category assignment model.
-- [ ] Create product value model.
-- [ ] Add validation.
-- [ ] Add ordering.
-- [ ] Add admin interface.
-- [ ] Add inline editing where practical.
-- [ ] Render technical table.
-- [ ] Test different categories.
-- [ ] Test missing optional values.
+- [x] Create SpecificationDefinition model.
+- [x] Create ProductSpecification model.
+- [x] Remove category-based specification system.
+- [x] Add value type validation.
+- [x] Add ordering.
+- [x] Add Wagtail admin interface.
+- [x] Add inline editing on products.
+- [x] Add bilingual specification labels.
+- [x] Render technical specification table.
+- [x] Display units.
+- [x] Display boolean values.
+- [x] Make specification table responsive.
+- [x] Add automated tests.
+- [x] Test missing optional values.
 
-## Acceptance criteria
-Editors can define category-specific technical specifications and populate products without code changes.
+## Acceptance Criteria
+Editors can define reusable technical specifications globally and assign the appropriate specifications and values directly to each product without code changes or category restrictions.
 
 ## Commit
 `feat: add product specification system`

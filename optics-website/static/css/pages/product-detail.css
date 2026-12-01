@@ -313,3 +313,93 @@
         overflow-wrap: anywhere;
     }
 }
+
+
+/* ============================================================
+   PRODUCT SPECIFICATIONS
+   ============================================================ */
+
+.product-specifications-section {
+    margin-top: 3rem;
+}
+
+.product-specifications-section h2 {
+    margin-bottom: 1.5rem;
+}
+
+.product-specifications-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 0.75rem;
+}
+
+.product-specifications-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.product-specifications-table th,
+.product-specifications-table td {
+    padding: 1rem 1.25rem;
+    text-align: start;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.product-specifications-table th {
+    width: 40%;
+    font-weight: 600;
+    background-color: var(--surface-color, #f8fafc);
+}
+
+.product-specifications-table td {
+    font-weight: 400;
+}
+
+.product-specifications-table tr:last-child th,
+.product-specifications-table tr:last-child td {
+    border-bottom: none;
+}
+
+.specification-unit {
+    margin-inline-start: 0.35rem;
+    opacity: 0.7;
+}
+
+/* Persian / RTL */
+
+.product-specifications-section:lang(fa),
+.product-specifications-table:lang(fa) {
+    direction: rtl;
+}
+
+/* Mobile */
+
+@media (max-width: 576px) {
+    .product-specifications-section {
+        margin-top: 2rem;
+    }
+
+    .product-specifications-table th,
+    .product-specifications-table td {
+        padding: 0.75rem;
+    }
+
+    .product-specifications-table th {
+        width: 45%;
+    }
+}
+
+.specification-boolean {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.specification-boolean-true {
+    color: #16a34a;
+}
+
+.specification-boolean-false {
+    color: #dc2626;
+}

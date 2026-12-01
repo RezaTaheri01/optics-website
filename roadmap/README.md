@@ -36,7 +36,9 @@ Phase 5 is complete.
 Phase 6 is complete.
 Phase 7 is complete.
 Phase 8 is complete.
+Phase 9 is complete.
 Phase 10 is complete.
+Phase 11 is skipped.
 
 Next:
-`09-specifications.md`
+`overall project cleanup, bug fixing, SEO, modularization, and responsive review`

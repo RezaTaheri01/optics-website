@@ -259,6 +259,7 @@ class Product(ClusterableModel):
         related_name="products",
         verbose_name="Category",
     )
+    
 
     # --------------------------------------------------------
     # Primary Image
@@ -479,6 +480,17 @@ class Product(ClusterableModel):
 
         ObjectList(
             [
+                InlinePanel(
+                    "specifications",
+                    label="Technical Specification",
+                    min_num=0,
+                ),
+            ],
+            heading="Specifications",
+        ),
+
+        ObjectList(
+            [
                 FieldPanel("primary_image"),
 
                 InlinePanel(
@@ -582,3 +594,190 @@ class ProductImage(models.Model):
         FieldPanel("caption_fa"),
         FieldPanel("sort_order"),
     ]
+
+
+# ============================================================
+# TECHNICAL SPECIFICATIONS
+# ============================================================
+
+
+# ============================================================
+# SPECIFICATION DEFINITION
+# ============================================================
+
+class SpecificationDefinition(models.Model):
+
+    # --------------------------------------------------------
+    # Value Types
+    # --------------------------------------------------------
+
+    class ValueType(models.TextChoices):
+        TEXT = "text", "Text"
+        INTEGER = "integer", "Integer"
+        DECIMAL = "decimal", "Decimal"
+        BOOLEAN = "boolean", "Boolean"
+
+    # --------------------------------------------------------
+    # Names
+    # --------------------------------------------------------
+
+    name = models.CharField(
+        max_length=150,
+        verbose_name="English Name",
+    )
+
+    name_fa = models.CharField(
+        max_length=150,
+        blank=True,
+        verbose_name="Persian Name",
+    )
+
+    slug = models.SlugField(
+        max_length=150,
+        unique=True,
+    )
+
+    # --------------------------------------------------------
+    # Description
+    # --------------------------------------------------------
+
+    description = models.TextField(
+        blank=True,
+    )
+
+    description_fa = models.TextField(
+        blank=True,
+    )
+
+    # --------------------------------------------------------
+    # Settings
+    # --------------------------------------------------------
+
+    unit = models.CharField(
+        max_length=50,
+        blank=True,
+        help_text="Examples: nm, mW, mm, mrad, Hz.",
+    )
+
+    value_type = models.CharField(
+        max_length=20,
+        choices=ValueType.choices,
+        default=ValueType.TEXT,
+    )
+
+    # --------------------------------------------------------
+    # Configuration
+    # --------------------------------------------------------
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = "Specification Definition"
+        verbose_name_plural = "Specification Definitions"
+
+    # --------------------------------------------------------
+    # Methods
+    # --------------------------------------------------------
+
+    def __str__(self):
+        if self.unit:
+            return f"{self.name} ({self.unit})"
+
+        return self.name
+
+
+# ============================================================
+# PRODUCT SPECIFICATION
+# ============================================================
+
+class ProductSpecification(models.Model):
+
+    # --------------------------------------------------------
+    # Relationships
+    # --------------------------------------------------------
+
+    product = ParentalKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="specifications",
+    )
+
+    definition = models.ForeignKey(
+        SpecificationDefinition,
+        on_delete=models.PROTECT,
+        related_name="product_values",
+        verbose_name="Specification",
+    )
+
+    # --------------------------------------------------------
+    # Value
+    # --------------------------------------------------------
+
+    value = models.CharField(
+        max_length=255,
+        blank=True,
+        verbose_name="Value",
+    )
+
+    # --------------------------------------------------------
+    # Configuration
+    # --------------------------------------------------------
+
+    class Meta:
+        ordering = ["definition__name"]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["product", "definition"],
+                name="unique_product_specification",
+            ),
+        ]
+
+        verbose_name = "Product Specification"
+        verbose_name_plural = "Product Specifications"
+
+    # --------------------------------------------------------
+    # Methods
+    # --------------------------------------------------------
+
+    def __str__(self):
+        return f"{self.product} — {self.definition}: {self.value}"
+
+    # --------------------------------------------------------
+    # Validation
+    # --------------------------------------------------------
+
+    def clean(self):
+        super().clean()
+
+        if not self.definition_id: # pyright: ignore[reportAttributeAccessIssue]
+            return
+
+        value = (self.value or "").strip()
+        if not value:
+            return
+
+        value_type = self.definition.value_type
+
+        if value_type == SpecificationDefinition.ValueType.INTEGER:
+            if not value.isdigit():
+                raise ValidationError({
+                    "value": "Enter a valid integer."
+                })
+
+        elif value_type == SpecificationDefinition.ValueType.DECIMAL:
+            from decimal import Decimal, InvalidOperation
+
+            try:
+                number = Decimal(value)
+                if not number.is_finite():
+                    raise InvalidOperation
+            except (InvalidOperation, ValueError):
+                raise ValidationError({
+                    "value": "Enter a valid decimal number."
+                })
+
+        elif value_type == SpecificationDefinition.ValueType.BOOLEAN:
+            if value.lower() not in ("true", "false"):
+                raise ValidationError({
+                    "value": "Enter True or False."
+                })

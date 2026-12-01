@@ -1,15 +1,29 @@
 
+# ============================================================
+# IMPORTS
+# ============================================================
+
 from django.core.exceptions import ValidationError
 from django.db.models.deletion import ProtectedError
 from django.test import TestCase
 
-from .models import Category
+from .models import (
+    Category,
+    Product,
+    SpecificationDefinition,
+    ProductSpecification,
+)
 
+
+# ============================================================
+# CATEGORY MODEL TESTS
+# ============================================================
 
 class CategoryModelTests(TestCase):
-    # ==================================================
+
+    # --------------------------------------------------------
     # Helpers
-    # ==================================================
+    # --------------------------------------------------------
 
     def create_category(
         self,
@@ -23,9 +37,9 @@ class CategoryModelTests(TestCase):
             parent=parent,
         )
 
-    # ==================================================
+    # --------------------------------------------------------
     # Main Category
-    # ==================================================
+    # --------------------------------------------------------
 
     def test_main_category_has_no_parent(self):
         category = self.create_category(
@@ -37,9 +51,9 @@ class CategoryModelTests(TestCase):
         self.assertTrue(category.is_main_category)
         self.assertFalse(category.is_subcategory)
 
-    # ==================================================
+    # --------------------------------------------------------
     # Subcategory
-    # ==================================================
+    # --------------------------------------------------------
 
     def test_subcategory_can_have_main_category_as_parent(self):
         main_category = self.create_category(
@@ -57,9 +71,9 @@ class CategoryModelTests(TestCase):
         self.assertTrue(subcategory.is_subcategory)
         self.assertFalse(subcategory.is_main_category)
 
-    # ==================================================
+    # --------------------------------------------------------
     # Hierarchy Validation
-    # ==================================================
+    # --------------------------------------------------------
 
     def test_subcategory_cannot_be_parent(self):
         main_category = self.create_category(
@@ -88,7 +102,7 @@ class CategoryModelTests(TestCase):
             "light",
         )
 
-        category.parent = category # pyright: ignore[reportAttributeAccessIssue]
+        category.parent = category  # pyright: ignore[reportAttributeAccessIssue]
 
         with self.assertRaises(ValidationError):
             category.clean()
@@ -110,14 +124,14 @@ class CategoryModelTests(TestCase):
             "optics",
         )
 
-        main_category.parent = another_main_category # pyright: ignore[reportAttributeAccessIssue]
+        main_category.parent = another_main_category  # pyright: ignore[reportAttributeAccessIssue]
 
         with self.assertRaises(ValidationError):
             main_category.clean()
 
-    # ==================================================
+    # --------------------------------------------------------
     # Breadcrumbs
-    # ==================================================
+    # --------------------------------------------------------
 
     def test_main_category_breadcrumbs(self):
         main_category = self.create_category(
@@ -147,9 +161,9 @@ class CategoryModelTests(TestCase):
             [main_category, subcategory],
         )
 
-    # ==================================================
+    # --------------------------------------------------------
     # Deletion Protection
-    # ==================================================
+    # --------------------------------------------------------
 
     def test_main_category_cannot_be_deleted_while_children_exist(self):
         main_category = self.create_category(
@@ -167,7 +181,16 @@ class CategoryModelTests(TestCase):
             main_category.delete()
 
 
+# ============================================================
+# PRODUCT NAVIGATION CONTEXT PROCESSOR TESTS
+# ============================================================
+
 class ProductNavigationContextProcessorTests(TestCase):
+
+    # --------------------------------------------------------
+    # Setup
+    # --------------------------------------------------------
+
     def setUp(self):
         self.main_category = Category.objects.create(
             name_en="Light",
@@ -176,6 +199,7 @@ class ProductNavigationContextProcessorTests(TestCase):
             slug_fa="noor",
             active=True,
         )
+
         self.subcategory = Category.objects.create(
             name_en="Lasers",
             slug_en="lasers",
@@ -185,6 +209,10 @@ class ProductNavigationContextProcessorTests(TestCase):
             active=True,
         )
 
+    # --------------------------------------------------------
+    # English Navigation
+    # --------------------------------------------------------
+
     def test_product_navigation_uses_english_names_and_urls(self):
         from django.test import RequestFactory
         from django.utils.translation import override
@@ -192,16 +220,29 @@ class ProductNavigationContextProcessorTests(TestCase):
         from .context_processors import product_navigation
 
         request = RequestFactory().get("/en/")
-        request.LANGUAGE_CODE = "en" # pyright: ignore[reportAttributeAccessIssue]
+        request.LANGUAGE_CODE = "en"  # pyright: ignore[reportAttributeAccessIssue]
+
         with override("en"):
             context = product_navigation(request)
 
-        self.assertEqual(context["header_categories"][0]["name"], "Light")
-        self.assertEqual(context["header_categories"][0]["url"], "/en/catalog/light/")
+        self.assertEqual(
+            context["header_categories"][0]["name"],
+            "Light",
+        )
+
+        self.assertEqual(
+            context["header_categories"][0]["url"],
+            "/en/catalog/light/",
+        )
+
         self.assertEqual(
             context["header_categories"][0]["subcategories"][0]["url"],
             "/en/catalog/light/lasers/",
         )
+
+    # --------------------------------------------------------
+    # Persian Navigation
+    # --------------------------------------------------------
 
     def test_product_navigation_uses_persian_names_and_urls(self):
         from django.test import RequestFactory
@@ -210,13 +251,189 @@ class ProductNavigationContextProcessorTests(TestCase):
         from .context_processors import product_navigation
 
         request = RequestFactory().get("/fa/")
-        request.LANGUAGE_CODE = "fa" # pyright: ignore[reportAttributeAccessIssue]
+        request.LANGUAGE_CODE = "fa"  # pyright: ignore[reportAttributeAccessIssue]
+
         with override("fa"):
             context = product_navigation(request)
 
-        self.assertEqual(context["header_categories"][0]["name"], "نور")
-        self.assertEqual(context["header_categories"][0]["url"], "/fa/catalog/noor/")
+        self.assertEqual(
+            context["header_categories"][0]["name"],
+            "نور",
+        )
+
+        self.assertEqual(
+            context["header_categories"][0]["url"],
+            "/fa/catalog/noor/",
+        )
+
         self.assertEqual(
             context["header_categories"][0]["subcategories"][0]["url"],
             "/fa/catalog/noor/laser-ha/",
         )
+
+
+# ============================================================
+# PRODUCT SPECIFICATION VALIDATION TESTS
+# ============================================================
+
+class ProductSpecificationValidationTests(TestCase):
+
+    # --------------------------------------------------------
+    # Setup
+    # --------------------------------------------------------
+
+    def setUp(self):
+        self.category = Category.objects.create(
+            name_en="Light",
+            slug_en="light",
+        )
+
+        self.product = Product.objects.create(
+            sku="TEST-001",
+            category=self.category,
+            name_en="Test Product",
+            slug_en="test-product",
+        )
+
+    # --------------------------------------------------------
+    # Helpers
+    # --------------------------------------------------------
+
+    def create_definition(
+        self,
+        name,
+        value_type,
+    ):
+        # Make each definition slug unique.
+        slug = (
+            f"{name.lower().replace(' ', '-')}"
+            f"-{SpecificationDefinition.objects.count()}"
+        )
+
+        return SpecificationDefinition.objects.create(
+            name=name,
+            slug=slug,
+            value_type=value_type,
+        )
+
+    def validate_value(
+        self,
+        value_type,
+        value,
+    ):
+        definition = self.create_definition(
+            f"Test {value_type}",
+            value_type,
+        )
+
+        specification = ProductSpecification(
+            product=self.product,
+            definition=definition,
+            value=value,
+        )
+
+        # Run model validation directly.
+        specification.clean()
+
+    # --------------------------------------------------------
+    # Integer Validation
+    # --------------------------------------------------------
+
+    def test_integer_accepts_valid_value(self):
+        self.validate_value(
+            "integer",
+            "1064",
+        )
+
+    def test_integer_rejects_text(self):
+        with self.assertRaises(ValidationError):
+            self.validate_value(
+                "integer",
+                "abc",
+            )
+
+    def test_integer_rejects_decimal(self):
+        with self.assertRaises(ValidationError):
+            self.validate_value(
+                "integer",
+                "1064.5",
+            )
+
+    # --------------------------------------------------------
+    # Decimal Validation
+    # --------------------------------------------------------
+
+    def test_decimal_accepts_valid_value(self):
+        self.validate_value(
+            "decimal",
+            "1064.5",
+        )
+
+    def test_decimal_rejects_text(self):
+        with self.assertRaises(ValidationError):
+            self.validate_value(
+                "decimal",
+                "abc",
+            )
+
+    def test_decimal_rejects_infinity(self):
+        with self.assertRaises(ValidationError):
+            self.validate_value(
+                "decimal",
+                "Infinity",
+            )
+
+    # --------------------------------------------------------
+    # Boolean Validation
+    # --------------------------------------------------------
+
+    def test_boolean_accepts_true(self):
+        self.validate_value(
+            "boolean",
+            "True",
+        )
+
+    def test_boolean_accepts_false(self):
+        self.validate_value(
+            "boolean",
+            "False",
+        )
+
+    def test_boolean_accepts_lowercase_values(self):
+        self.validate_value(
+            "boolean",
+            "true",
+        )
+
+        self.validate_value(
+            "boolean",
+            "false",
+        )
+
+    def test_boolean_rejects_invalid_value(self):
+        with self.assertRaises(ValidationError):
+            self.validate_value(
+                "boolean",
+                "yes",
+            )
+
+    # --------------------------------------------------------
+    # Text Validation
+    # --------------------------------------------------------
+
+    def test_text_accepts_text(self):
+        self.validate_value(
+            "text",
+            "Nd:YAG",
+        )
+
+    # --------------------------------------------------------
+    # Empty Value Validation
+    # --------------------------------------------------------
+
+    def test_empty_value_is_allowed(self):
+        self.validate_value(
+            "integer",
+            "",
+        )
+ 

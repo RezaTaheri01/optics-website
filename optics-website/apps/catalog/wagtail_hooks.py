@@ -1,7 +1,11 @@
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet
 
-from .models import Category, Product
+from .models import (
+    Category,
+    Product,
+    SpecificationDefinition,
+)
 
 
 # ==================================================
@@ -74,3 +78,36 @@ class ProductViewSet(SnippetViewSet):
 
 
 register_snippet(ProductViewSet)
+
+
+# ==================================================
+# SPECIFICATION DEFINITION ADMIN
+# ==================================================
+
+class SpecificationDefinitionViewSet(SnippetViewSet):
+    model = SpecificationDefinition
+
+    icon = "list-ul" # pyright: ignore[reportAssignmentType]
+    menu_label = "Specification Definitions" # pyright: ignore[reportAssignmentType]
+    menu_order = 320 # pyright: ignore[reportAssignmentType]
+
+    list_display = [
+        "name",
+        "unit",
+        "value_type",
+        "slug",
+    ]
+
+    list_filter = [
+        "value_type",
+    ]
+
+    search_fields = [
+        "name",
+        "name_fa",
+        "slug",
+        "unit",
+    ] # pyright: ignore[reportAssignmentType]
+
+
+register_snippet(SpecificationDefinitionViewSet)
