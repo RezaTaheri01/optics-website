@@ -140,6 +140,13 @@ class Category(models.Model):
             ),
         ]
 
+        indexes = [
+            models.Index(
+                fields=["parent", "active", "sort_order"],
+                name="catalog_cat_parent_active_idx",
+            ),
+        ]
+
         verbose_name = "Category"
         verbose_name_plural = "Categories"
 
@@ -397,6 +404,17 @@ class Product(ClusterableModel):
                 fields=["slug_fa"],
                 condition=Q(slug_fa__gt=""),
                 name="unique_nonempty_product_slug_fa",
+            ),
+        ]
+
+        indexes = [
+            models.Index(
+                fields=["category", "active", "sort_order"],
+                name="cat_prod_cat_act_idx",
+            ),
+            models.Index(
+                fields=["active", "featured", "sort_order"],
+                name="cat_prod_act_feat_idx",
             ),
         ]
 
@@ -759,7 +777,9 @@ class ProductSpecification(models.Model):
         value_type = self.definition.value_type
 
         if value_type == SpecificationDefinition.ValueType.INTEGER:
-            if not value.isdigit():
+            try:
+                int(value)
+            except (TypeError, ValueError):
                 raise ValidationError({
                     "value": "Enter a valid integer."
                 })

@@ -6,222 +6,63 @@
 {% endblock %}
 
 {% block content %}
-
 <section class="catalog-page section">
     <div class="container">
-
-        <!-- Breadcrumbs -->
         <nav class="catalog-breadcrumbs" aria-label="{% trans 'Breadcrumb' %}">
-
-            <a href="{% url 'catalog:index' %}">
-                {% if request.LANGUAGE_CODE == "fa" %}
-                    دسته‌بندی محصولات
-                {% else %}
-                    Catalog
-                {% endif %}
-            </a>
-
+            <a href="{% url 'catalog:index' %}">{% trans "Product catalog" %}</a>
             <span aria-hidden="true">/</span>
-
-            <a href="
-                {% if request.LANGUAGE_CODE == 'fa' and main_category.slug_fa %}
-                    {% url 'catalog:main_category_detail' main_slug=main_category.slug_fa %}
-                {% else %}
-                    {% url 'catalog:main_category_detail' main_slug=main_category.slug_en %}
-                {% endif %}
-            ">
-                {% if request.LANGUAGE_CODE == "fa" and main_category.name_fa %}
-                    {{ main_category.name_fa }}
-                {% else %}
-                    {{ main_category.name_en }}
-                {% endif %}
-            </a>
-
+            <a href="{{ main_category_url }}">{{ main_category_name }}</a>
             <span aria-hidden="true">/</span>
-
-            <span aria-current="page">
-                {% if request.LANGUAGE_CODE == "fa" and subcategory.name_fa %}
-                    {{ subcategory.name_fa }}
-                {% else %}
-                    {{ subcategory.name_en }}
-                {% endif %}
-            </span>
-
+            <span aria-current="page">{{ subcategory_name }}</span>
         </nav>
 
-
-        <!-- Subcategory Header -->
         <header class="catalog-subcategory-detail-header">
-
             {% if subcategory.image %}
                 <div class="catalog-subcategory-detail-image">
-                    {% if request.LANGUAGE_CODE == "fa" and subcategory.name_fa %}
-                        {% image subcategory.image width-1200 alt=subcategory.name_fa %}
-                    {% else %}
-                        {% image subcategory.image width-1200 alt=subcategory.name_en %}
-                    {% endif %}
+                    {% image subcategory.image width-1200 alt=subcategory_name %}
                 </div>
             {% endif %}
 
             <div class="catalog-subcategory-detail-content">
+                <span class="catalog-eyebrow">{% trans "Product subcategory" %}</span>
+                <h1>{{ subcategory_name }}</h1>
 
-                <span class="catalog-eyebrow">
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        محصولات
-                    {% else %}
-                        PRODUCT SUBCATEGORY
-                    {% endif %}
-                </span>
-
-
-                <h1>
-                    {% if request.LANGUAGE_CODE == "fa" and subcategory.name_fa %}
-                        {{ subcategory.name_fa }}
-                    {% else %}
-                        {{ subcategory.name_en }}
-                    {% endif %}
-                </h1>
-
-
-                {% if request.LANGUAGE_CODE == "fa" and subcategory.description_fa %}
-                    <p>{{ subcategory.description_fa }}</p>
-                {% elif subcategory.description_en %}
-                    <p>{{ subcategory.description_en }}</p>
+                {% if subcategory_description %}
+                    <p>{{ subcategory_description }}</p>
                 {% endif %}
 
-
                 <div class="catalog-subcategory-parent">
-
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        دسته اصلی:
-                    {% else %}
-                        Main Category:
-                    {% endif %}
-
-                    <a href="
-                        {% if request.LANGUAGE_CODE == 'fa' and main_category.slug_fa %}
-                            {% url 'catalog:main_category_detail' main_slug=main_category.slug_fa %}
-                        {% else %}
-                            {% url 'catalog:main_category_detail' main_slug=main_category.slug_en %}
-                        {% endif %}
-                    ">
-                        {% if request.LANGUAGE_CODE == "fa" and main_category.name_fa %}
-                            {{ main_category.name_fa }}
-                        {% else %}
-                            {{ main_category.name_en }}
-                        {% endif %}
-                    </a>
-
+                    <span>{% trans "Main category" %}:</span>
+                    <a href="{{ main_category_url }}">{{ main_category_name }}</a>
                 </div>
-
             </div>
-
         </header>
 
-
-        <!-- Product Listing Section -->
-        <section class="catalog-product-section">
-
+        <section class="catalog-product-section" aria-labelledby="products-heading">
             <div class="catalog-section-heading">
-
-                <h2>
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        محصولات
-                    {% else %}
-                        Products
-                    {% endif %}
-                </h2>
-
-                <p>
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        محصولات این دسته‌بندی را مشاهده کنید.
-                    {% else %}
-                        Explore the products available in this subcategory.
-                    {% endif %}
-                </p>
-
+                <h2 id="products-heading">{% trans "Products" %}</h2>
+                <p>{% trans "Explore the products available in this subcategory." %}</p>
             </div>
 
-
             {% if products %}
-
                 <div class="catalog-product-grid">
-
-{% for product in products %}
-
-    {% if request.LANGUAGE_CODE == "fa" %}
-
-        {% with product_name=product.name_fa|default:product.name_en product_description=product.short_description_fa|default:product.short_description_en %}
-            {% url 'catalog:product_detail' main_slug=main_category.slug_fa|default:main_category.slug_en sub_slug=subcategory.slug_fa|default:subcategory.slug_en product_slug=product.slug_fa|default:product.slug_en as product_url %}
-            {% include "includes/catalog/product_card.html" %}
-        {% endwith %}
-
-    {% else %}
-
-        {% with product_name=product.name_en product_description=product.short_description_en %}
-            {% url 'catalog:product_detail' main_slug=main_category.slug_en sub_slug=subcategory.slug_en product_slug=product.slug_en as product_url %}
-            {% include "includes/catalog/product_card.html" %}
-        {% endwith %}
-
-    {% endif %}
-
-{% endfor %}
-
+                    {% for product in products %}
+                        {% include "includes/catalog/product_card.html" with product=product.object product_name=product.name product_description=product.description product_url=product.url %}
+                    {% endfor %}
                 </div>
-
             {% else %}
-
                 <div class="catalog-products-placeholder">
-
                     <div class="catalog-products-placeholder-icon" aria-hidden="true">
-                        <svg
-                            viewBox="0 0 64 64"
-                            width="48"
-                            height="48"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                        >
-                            <rect
-                                x="8"
-                                y="8"
-                                width="48"
-                                height="48"
-                                rx="8"
-                                stroke="currentColor"
-                                stroke-width="2"
-                            />
-                            <path
-                                d="M20 22H44M20 32H44M20 42H36"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                            />
+                        <svg viewBox="0 0 64 64" width="48" height="48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="8" y="8" width="48" height="48" rx="8" stroke="currentColor" stroke-width="2"/>
+                            <path d="M20 22H44M20 32H44M20 42H36" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                         </svg>
                     </div>
-
-                    <h3>
-                        {% if request.LANGUAGE_CODE == "fa" %}
-                            محصولی موجود نیست
-                        {% else %}
-                            No Products Available
-                        {% endif %}
-                    </h3>
-
-                    <p>
-                        {% if request.LANGUAGE_CODE == "fa" %}
-                            در حال حاضر محصولی برای نمایش در این دسته‌بندی وجود ندارد.
-                        {% else %}
-                            There are currently no products available in this subcategory.
-                        {% endif %}
-                    </p>
-
+                    <h3>{% trans "No products available" %}</h3>
+                    <p>{% trans "There are currently no products available in this subcategory." %}</p>
                 </div>
-
             {% endif %}
-
         </section>
-
     </div>
 </section>
-
 {% endblock %}

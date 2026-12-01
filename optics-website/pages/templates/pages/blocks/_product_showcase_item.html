@@ -1,0 +1,17 @@
+{% load wagtailimages_tags %}
+
+<article class="block-showcase-feature{% if forloop.first %} is-active{% endif %}" data-showcase-panel="{{ forloop.counter0 }}" {% if not forloop.first %}hidden{% endif %}>
+    <div class="block-showcase-feature-media block-showcase-feature-media--contain">
+        {% if product.primary_image %}{% image product.primary_image max-1400x1000 alt=product_name class="block-showcase-feature-image" %}{% endif %}
+    </div>
+    <div class="block-showcase-feature-content">
+        <span class="block-showcase-index">{{ forloop.counter|stringformat:"02d" }}</span>
+        <h3>{{ product_name }}</h3>
+        {% if product_description %}<p>{{ product_description }}</p>{% endif %}
+        {% if product.category.parent %}
+            <a class="button button-primary" href="{% url 'catalog:product_detail' main_slug=main_slug sub_slug=sub_slug product_slug=product_slug %}">View product</a>
+        {% else %}
+            <a class="button button-primary" href="{% url 'catalog:main_category_detail' main_slug=main_slug %}">View category</a>
+        {% endif %}
+    </div>
+</article>

@@ -1,40 +1,77 @@
-from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
+from django.core.paginator import Paginator
+from django.db.models import Q
 from django.template.response import TemplateResponse
+from django.urls import reverse
+from django.utils.translation import get_language
 
 from wagtail.models import Page
 
-# To enable logging of search queries for use with the "Promoted search results" module
-# <https://docs.wagtail.org/en/stable/reference/contrib/searchpromotions.html>
-# uncomment the following line and the lines indicated in the search function
-# (after adding wagtail.contrib.search_promotions to INSTALLED_APPS):
-
-# from wagtail.contrib.search_promotions.models import Query
+from apps.catalog.models import Product
 
 
 def search(request):
-    search_query = request.GET.get("query", None)
-    page = request.GET.get("page", 1)
+    search_query = (request.GET.get("query") or "").strip()
+    page_number = request.GET.get("page", 1)
+    language_code = get_language() or "en"
 
-    # Search
+    results = []
     if search_query:
-        search_results = Page.objects.live().search(search_query)
+        for page in Page.objects.live().public().search(search_query):
+            results.append(
+                {
+                    "title": page.title,
+                    "description": page.search_description,
+                    "url": page.get_url(request=request),
+                }
+            )
 
-        # To log this query for use with the "Promoted search results" module:
+        product_filter = (
+            Q(name_en__icontains=search_query)
+            | Q(name_fa__icontains=search_query)
+            | Q(sku__icontains=search_query)
+            | Q(short_description_en__icontains=search_query)
+            | Q(short_description_fa__icontains=search_query)
+        )
+        for product in (
+            Product.objects.filter(product_filter, active=True)
+            .select_related("category__parent")
+            .order_by("sort_order", "name_en")
+        ):
+            category = product.category
+            if not category.parent_id:
+                continue
+            parent = category.parent
+            if language_code == "fa":
+                main_slug = parent.slug_fa or parent.slug_en
+                sub_slug = category.slug_fa or category.slug_en
+                product_slug = product.slug_fa or product.slug_en
+                title = product.name_fa or product.name_en
+                description = product.short_description_fa or product.short_description_en
+            else:
+                main_slug = parent.slug_en
+                sub_slug = category.slug_en
+                product_slug = product.slug_en
+                title = product.name_en
+                description = product.short_description_en or product.short_description_fa
 
-        # query = Query.get(search_query)
-        # query.add_hit()
+            with_url = reverse(
+                "catalog:product_detail",
+                kwargs={
+                    "main_slug": main_slug,
+                    "sub_slug": sub_slug,
+                    "product_slug": product_slug,
+                },
+            )
+            results.append(
+                {
+                    "title": title,
+                    "description": description,
+                    "url": with_url,
+                }
+            )
 
-    else:
-        search_results = Page.objects.none()
-
-    # Pagination
-    paginator = Paginator(search_results, 10)
-    try:
-        search_results = paginator.page(page)
-    except PageNotAnInteger:
-        search_results = paginator.page(1)
-    except EmptyPage:
-        search_results = paginator.page(paginator.num_pages)
+    paginator = Paginator(results, 10)
+    search_results = paginator.get_page(page_number)
 
     return TemplateResponse(
         request,

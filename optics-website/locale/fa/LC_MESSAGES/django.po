@@ -1,0 +1,229 @@
+msgid ""
+msgstr ""
+"Language: fa\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Address"
+msgstr "آدرس"
+
+msgid "All categories"
+msgstr "همه دسته‌بندی‌ها"
+
+msgid "All rights reserved."
+msgstr "تمامی حقوق محفوظ است."
+
+msgid "Breadcrumb"
+msgstr "مسیر صفحه"
+
+msgid "Browse products"
+msgstr "مشاهده محصولات"
+
+msgid "Categories coming soon"
+msgstr "دسته‌بندی‌ها به‌زودی اضافه می‌شوند"
+
+msgid "Contact"
+msgstr "اطلاعات تماس"
+
+msgid "Email"
+msgstr "ایمیل"
+
+msgid "Explore category"
+msgstr "مشاهده دسته‌بندی"
+
+msgid "Explore our optical and photonics products by category and find the right solutions for your application."
+msgstr "محصولات اپتیک و فوتونیک ما را بر اساس دسته‌بندی بررسی کنید و راهکار مناسب کاربرد خود را بیابید."
+
+msgid "Explore our product categories"
+msgstr "دسته‌بندی محصولات ما را بررسی کنید"
+
+msgid "Explore products"
+msgstr "مشاهده محصولات"
+
+msgid "Explore products organized by subcategory."
+msgstr "محصولات را بر اساس زیر دسته‌بندی بررسی کنید."
+
+msgid "Explore the products available in this subcategory."
+msgstr "محصولات موجود در این زیر دسته‌بندی را بررسی کنید."
+
+msgid "False"
+msgstr "خیر"
+
+msgid "Follow us"
+msgstr "ما را دنبال کنید"
+
+msgid "Home"
+msgstr "صفحه اصلی"
+
+msgid "Hours"
+msgstr "ساعات کاری"
+
+msgid "Image unavailable"
+msgstr "تصویر موجود نیست"
+
+msgid "Language selection"
+msgstr "انتخاب زبان"
+
+msgid "Main category"
+msgstr "دسته اصلی"
+
+msgid "Main navigation"
+msgstr "ناوبری اصلی"
+
+msgid "Mobile"
+msgstr "موبایل"
+
+msgid "Next"
+msgstr "بعدی"
+
+msgid "No image available"
+msgstr "تصویری موجود نیست"
+
+msgid "No products available"
+msgstr "محصولی موجود نیست"
+
+msgid "No results found"
+msgstr "نتیجه‌ای یافت نشد"
+
+msgid "No subcategories yet"
+msgstr "هنوز زیر دسته‌بندی‌ای وجود ندارد"
+
+msgid "Precision optical solutions for research, industry, and innovation."
+msgstr "راهکارهای دقیق اپتیکی برای پژوهش، صنعت و نوآوری."
+
+msgid "Previous"
+msgstr "قبلی"
+
+msgid "Product catalog"
+msgstr "کاتالوگ محصولات"
+
+msgid "Product categories will appear here as they are added."
+msgstr "دسته‌بندی‌های محصولات پس از اضافه شدن در اینجا نمایش داده می‌شوند."
+
+msgid "Product category"
+msgstr "دسته‌بندی محصول"
+
+msgid "Product description"
+msgstr "توضیحات محصول"
+
+msgid "Product images"
+msgstr "تصاویر محصول"
+
+msgid "Product subcategory"
+msgstr "زیر دسته‌بندی محصول"
+
+msgid "Products"
+msgstr "محصولات"
+
+msgid "Quick links"
+msgstr "دسترسی سریع"
+
+msgid "SKU"
+msgstr "کد محصول"
+
+msgid "Search"
+msgstr "جستجو"
+
+msgid "Search pagination"
+msgstr "صفحه‌بندی نتایج جستجو"
+
+msgid "Search query"
+msgstr "عبارت جستجو"
+
+msgid "Search the website"
+msgstr "جستجو در وب‌سایت"
+
+msgid "Show primary image"
+msgstr "نمایش تصویر اصلی"
+
+msgid "Skip to main content"
+msgstr "رفتن به محتوای اصلی"
+
+msgid "Subcategories"
+msgstr "زیر دسته‌بندی‌ها"
+
+msgid "Technical specifications"
+msgstr "مشخصات فنی"
+
+msgid "Telephone"
+msgstr "تلفن"
+
+msgid "There are currently no active product categories to display."
+msgstr "در حال حاضر دسته‌بندی فعالی برای نمایش وجود ندارد."
+
+msgid "There are currently no products available in this subcategory."
+msgstr "در حال حاضر محصولی برای نمایش در این زیر دسته‌بندی وجود ندارد."
+
+msgid "This category does not have any active subcategories yet."
+msgstr "این دسته‌بندی هنوز زیر دسته‌بندی فعالی ندارد."
+
+msgid "True"
+msgstr "بله"
+
+msgid "Try a different search term."
+msgstr "عبارت جستجوی دیگری را امتحان کنید."
+
+msgid "View on map"
+msgstr "مشاهده روی نقشه"
+
+msgid "View product"
+msgstr "مشاهده محصول"
+
+msgid "%(counter)s result"
+msgid_plural "%(counter)s results"
+msgstr[0] "%(counter)s نتیجه"
+msgstr[1] "%(counter)s نتیجه"
+
+msgid "Page %(current)s of %(total)s"
+msgstr "صفحه %(current)s از %(total)s"
+
+msgid "Show product image %(number)s"
+msgstr "نمایش تصویر محصول %(number)s"
+
+msgid "Page not found"
+msgstr "صفحه مورد نظر پیدا نشد."
+
+msgid "Sorry, this page could not be found."
+msgstr "متأسفانه این صفحه پیدا نشد."
+
+msgid "Internal server error"
+msgstr "خطای داخلی سرور"
+
+msgid "Sorry, there seems to be an error. Please try again soon."
+msgstr "متأسفانه خطایی رخ داده است. لطفاً بعداً دوباره تلاش کنید."
+
+msgid "Menu"
+msgstr "منو"
+
+msgid "Mobile navigation"
+msgstr "ناوبری موبایل"
+
+msgid "Product Catalog"
+msgstr "کاتالوگ محصولات"
+
+msgid "Explore our optical and photonics products by category."
+msgstr "محصولات اپتیک و فوتونیک ما را بر اساس دسته‌بندی بررسی کنید."
+
+msgid "Featured slides"
+msgstr "اسلایدهای ویژه"
+
+msgid "Slide"
+msgstr "اسلاید"
+
+msgid "Slide controls"
+msgstr "کنترل اسلایدها"
+
+msgid "Choose a slide"
+msgstr "انتخاب اسلاید"
+
+msgid "Previous slide"
+msgstr "اسلاید قبلی"
+
+msgid "Next slide"
+msgstr "اسلاید بعدی"
+
+msgid "Go to slide"
+msgstr "رفتن به اسلاید"
+
+msgid "of"
+msgstr "از"

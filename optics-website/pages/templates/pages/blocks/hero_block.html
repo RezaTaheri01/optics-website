@@ -1,6 +1,15 @@
-{% load wagtailimages_tags %}
+{% load wagtailimages_tags i18n %}
 
-<section class="block-hero" data-hero-slide>
+<section class="block-hero"
+         data-hero-slide
+         data-carousel-label="{% trans 'Featured slides' %}"
+         data-slide-label="{% trans 'Slide' %}"
+         data-controls-label="{% trans 'Slide controls' %}"
+         data-choose-label="{% trans 'Choose a slide' %}"
+         data-previous-label="{% trans 'Previous slide' %}"
+         data-next-label="{% trans 'Next slide' %}"
+         data-go-to-label="{% trans 'Go to slide' %}"
+         data-of-label="{% trans 'of' %}">
     {% if value.image %}
         <div class="block-hero-background" aria-hidden="true">
             {% image value.image fill-2000x1100 class="block-hero-image" %}

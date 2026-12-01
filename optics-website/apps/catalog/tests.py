@@ -359,6 +359,12 @@ class ProductSpecificationValidationTests(TestCase):
                 "1064.5",
             )
 
+    def test_integer_accepts_negative_value(self):
+        self.validate_value(
+            "integer",
+            "-1064",
+        )
+
     # --------------------------------------------------------
     # Decimal Validation
     # --------------------------------------------------------
@@ -437,3 +443,74 @@ class ProductSpecificationValidationTests(TestCase):
             "",
         )
  
+
+class CatalogViewTests(TestCase):
+    def setUp(self):
+        from django.test import Client
+        from wagtail.models import Page, Site
+
+        root = Page.get_first_root_node()
+        Site.objects.update_or_create(
+            hostname="testserver",
+            defaults={"root_page": root, "is_default_site": True},
+        )
+        self.client = Client()
+
+        self.main_category = Category.objects.create(
+            name_en="Optics",
+            name_fa="اپتیک",
+            slug_en="optics",
+            slug_fa="aptek",
+            active=True,
+        )
+        self.subcategory = Category.objects.create(
+            name_en="Mirrors",
+            name_fa="آینه‌ها",
+            slug_en="mirrors",
+            slug_fa="ayeneha",
+            parent=self.main_category,
+            active=True,
+        )
+        self.product = Product.objects.create(
+            sku="MIR-001",
+            category=self.subcategory,
+            name_en="Laser Mirror",
+            name_fa="آینه لیزری",
+            slug_en="laser-mirror",
+            slug_fa="ayene-lizari",
+            short_description_en="A precision mirror.",
+            short_description_fa="یک آینه دقیق.",
+            active=True,
+        )
+
+    def test_catalog_index_has_language_metadata(self):
+        response = self.client.get("/en/catalog/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'rel="canonical"')
+        self.assertContains(response, 'hreflang="fa"')
+        self.assertContains(response, "Optics", html=False)
+
+    def test_persian_product_page_uses_persian_content(self):
+        response = self.client.get(
+            "/fa/catalog/aptek/ayeneha/ayene-lizari/"
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "آینه لیزری", html=False)
+        self.assertContains(response, "SKU", html=False)
+
+    def test_product_page_uses_fallback_when_persian_slug_is_missing(self):
+        self.product.slug_fa = ""
+        self.product.save(update_fields=["slug_fa"])
+        response = self.client.get(
+            "/fa/catalog/aptek/ayeneha/laser-mirror/"
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "آینه لیزری", html=False)
+
+    def test_sitemap_and_robots_are_available(self):
+        sitemap = self.client.get("/sitemap.xml")
+        robots = self.client.get("/robots.txt")
+        self.assertEqual(sitemap.status_code, 200)
+        self.assertContains(sitemap, "/en/catalog/", html=False)
+        self.assertEqual(robots.status_code, 200)
+        self.assertContains(robots, "Sitemap:", html=False)

@@ -1,0 +1,229 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Address"
+msgstr ""
+
+msgid "All categories"
+msgstr ""
+
+msgid "All rights reserved."
+msgstr ""
+
+msgid "Breadcrumb"
+msgstr ""
+
+msgid "Browse products"
+msgstr ""
+
+msgid "Categories coming soon"
+msgstr ""
+
+msgid "Contact"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Explore category"
+msgstr ""
+
+msgid "Explore our optical and photonics products by category and find the right solutions for your application."
+msgstr ""
+
+msgid "Explore our product categories"
+msgstr ""
+
+msgid "Explore products"
+msgstr ""
+
+msgid "Explore products organized by subcategory."
+msgstr ""
+
+msgid "Explore the products available in this subcategory."
+msgstr ""
+
+msgid "False"
+msgstr ""
+
+msgid "Follow us"
+msgstr ""
+
+msgid "Home"
+msgstr ""
+
+msgid "Hours"
+msgstr ""
+
+msgid "Image unavailable"
+msgstr ""
+
+msgid "Language selection"
+msgstr ""
+
+msgid "Main category"
+msgstr ""
+
+msgid "Main navigation"
+msgstr ""
+
+msgid "Mobile"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "No image available"
+msgstr ""
+
+msgid "No products available"
+msgstr ""
+
+msgid "No results found"
+msgstr ""
+
+msgid "No subcategories yet"
+msgstr ""
+
+msgid "Precision optical solutions for research, industry, and innovation."
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+msgid "Product catalog"
+msgstr ""
+
+msgid "Product categories will appear here as they are added."
+msgstr ""
+
+msgid "Product category"
+msgstr ""
+
+msgid "Product description"
+msgstr ""
+
+msgid "Product images"
+msgstr ""
+
+msgid "Product subcategory"
+msgstr ""
+
+msgid "Products"
+msgstr ""
+
+msgid "Quick links"
+msgstr ""
+
+msgid "SKU"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Search pagination"
+msgstr ""
+
+msgid "Search query"
+msgstr ""
+
+msgid "Search the website"
+msgstr ""
+
+msgid "Show primary image"
+msgstr ""
+
+msgid "Skip to main content"
+msgstr ""
+
+msgid "Subcategories"
+msgstr ""
+
+msgid "Technical specifications"
+msgstr ""
+
+msgid "Telephone"
+msgstr ""
+
+msgid "There are currently no active product categories to display."
+msgstr ""
+
+msgid "There are currently no products available in this subcategory."
+msgstr ""
+
+msgid "This category does not have any active subcategories yet."
+msgstr ""
+
+msgid "True"
+msgstr ""
+
+msgid "Try a different search term."
+msgstr ""
+
+msgid "View on map"
+msgstr ""
+
+msgid "View product"
+msgstr ""
+
+msgid "%(counter)s result"
+msgid_plural "%(counter)s results"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Page %(current)s of %(total)s"
+msgstr ""
+
+msgid "Show product image %(number)s"
+msgstr ""
+
+msgid "Page not found"
+msgstr ""
+
+msgid "Sorry, this page could not be found."
+msgstr ""
+
+msgid "Internal server error"
+msgstr ""
+
+msgid "Sorry, there seems to be an error. Please try again soon."
+msgstr ""
+
+msgid "Menu"
+msgstr ""
+
+msgid "Mobile navigation"
+msgstr ""
+
+msgid "Product Catalog"
+msgstr ""
+
+msgid "Explore our optical and photonics products by category."
+msgstr ""
+
+msgid "Featured slides"
+msgstr ""
+
+msgid "Slide"
+msgstr ""
+
+msgid "Slide controls"
+msgstr ""
+
+msgid "Choose a slide"
+msgstr ""
+
+msgid "Previous slide"
+msgstr ""
+
+msgid "Next slide"
+msgstr ""
+
+msgid "Go to slide"
+msgstr ""
+
+msgid "of"
+msgstr ""

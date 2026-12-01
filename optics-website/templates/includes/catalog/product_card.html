@@ -1,11 +1,13 @@
-{% load wagtailimages_tags %}
+{% load wagtailimages_tags i18n %}
 <article class="catalog-product-card">
     <a class="catalog-product-card-image" href="{{ product_url }}" aria-label="{{ product_name }}">
         {% if product.primary_image %}
             {% image product.primary_image fill-700x520 as product_image %}
-            <img src="{{ product_image.url }}" alt="{{ product_name }}" width="{{ product_image.width }}" height="{{ product_image.height }}" loading="lazy" decoding="async">
+            <img src="{{ product_image.url }}" alt="{{ product_name }}"
+                 width="{{ product_image.width }}" height="{{ product_image.height }}"
+                 loading="lazy" decoding="async">
         {% else %}
-            <div class="catalog-product-placeholder">{% if request.LANGUAGE_CODE == "fa" %}تصویری موجود نیست{% else %}No Image Available{% endif %}</div>
+            <div class="catalog-product-placeholder">{% trans "No image available" %}</div>
         {% endif %}
     </a>
     <div class="catalog-product-card-content">
@@ -13,7 +15,7 @@
         <h3><a href="{{ product_url }}">{{ product_name }}</a></h3>
         {% if product_description %}<p>{{ product_description }}</p>{% endif %}
         <a class="catalog-product-link" href="{{ product_url }}">
-            {% if request.LANGUAGE_CODE == "fa" %}مشاهده محصول <span aria-hidden="true">←</span>{% else %}View Product <span aria-hidden="true">→</span>{% endif %}
+            {% trans "View product" %} <span aria-hidden="true">→</span>
         </a>
     </div>
 </article>

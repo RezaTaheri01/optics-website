@@ -1,11 +1,11 @@
-from django.urls import reverse
 from django.db.models import Prefetch
+from django.urls import reverse
 
 from .models import Category
 
 
 def product_navigation(request):
-    """Expose active category hierarchy to the global Products navigation."""
+    """Expose the active catalog hierarchy using language-neutral presentation data."""
     language_code = getattr(request, "LANGUAGE_CODE", "en")
     is_persian = language_code == "fa"
 
@@ -24,24 +24,13 @@ def product_navigation(request):
 
     navigation_categories = []
     for category in main_categories:
-        if is_persian:
-            main_slug = category.slug_fa or category.slug_en
-            main_name = category.name_fa or category.name_en
-        else:
-            main_slug = category.slug_en
-            main_name = category.name_en
-
-        main_url = reverse("catalog:main_category_detail", kwargs={"main_slug": main_slug})
+        main_slug = (category.slug_fa or category.slug_en) if is_persian else category.slug_en
+        main_name = (category.name_fa or category.name_en) if is_persian else category.name_en
 
         subcategories = []
-        for child in category.children.all(): # pyright: ignore[reportAttributeAccessIssue]
-            if is_persian:
-                sub_slug = child.slug_fa or child.slug_en
-                sub_name = child.name_fa or child.name_en
-            else:
-                sub_slug = child.slug_en
-                sub_name = child.name_en
-
+        for child in category.children.all():
+            sub_slug = (child.slug_fa or child.slug_en) if is_persian else child.slug_en
+            sub_name = (child.name_fa or child.name_en) if is_persian else child.name_en
             subcategories.append(
                 {
                     "name": sub_name,
@@ -55,7 +44,10 @@ def product_navigation(request):
         navigation_categories.append(
             {
                 "name": main_name,
-                "url": main_url,
+                "url": reverse(
+                    "catalog:main_category_detail",
+                    kwargs={"main_slug": main_slug},
+                ),
                 "subcategories": subcategories,
             }
         )

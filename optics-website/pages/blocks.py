@@ -2,6 +2,73 @@
 
 from wagtail import blocks
 from wagtail.images.blocks import ImageChooserBlock
+from wagtail.snippets.blocks import SnippetChooserBlock
+
+from apps.catalog.models import Category, Product
+
+
+class CatalogSnippetChooserBlock(SnippetChooserBlock):
+    """Choose an existing catalog snippet while remaining compatible with old showcase data."""
+
+    legacy_name_field = "name_en"
+    legacy_name_keys = ("name", "title")
+    legacy_image_field = None
+
+    def _resolve_legacy_value(self, value):
+        """Resolve old showcase dictionaries to an existing catalog object."""
+        if not isinstance(value, dict):
+            return value
+
+        name = next(
+            (value.get(key) for key in self.legacy_name_keys if value.get(key)),
+            None,
+        )
+        image_id = value.get("image")
+
+        queryset = self.target_model.objects.all()
+        if name:
+            obj = queryset.filter(**{self.legacy_name_field: name}).first()
+            if obj is not None:
+                return obj
+
+        if image_id and self.legacy_image_field:
+            obj = queryset.filter(**{self.legacy_image_field: image_id}).first()
+            if obj is not None:
+                return obj
+
+        # Old showcase entries may be empty placeholders. Treat them as an
+        # empty chooser rather than passing the dictionary to ModelChoiceField.
+        return None
+
+    def to_python(self, value):
+        return super().to_python(self._resolve_legacy_value(value))
+
+    def value_for_form(self, value):
+        return super().value_for_form(self._resolve_legacy_value(value))
+
+    def get_form_state(self, value):
+        return super().get_form_state(self._resolve_legacy_value(value))
+
+    def bulk_to_python(self, values):
+        # Wagtail 8.1 normally resolves chooser values in bulk. Legacy showcase
+        # dictionaries are not primary keys, so resolve those individually.
+        if any(isinstance(value, dict) for value in values):
+            return [self.to_python(value) for value in values]
+        return super().bulk_to_python(values)
+
+
+class CategoryChooserBlock(CatalogSnippetChooserBlock):
+    legacy_image_field = "image_id"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(Category, *args, **kwargs)
+
+
+class ProductChooserBlock(CatalogSnippetChooserBlock):
+    legacy_image_field = "primary_image_id"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(Product, *args, **kwargs)
 
 
 # ==================================================
@@ -135,50 +202,13 @@ class ImageTextBlock(blocks.StructBlock):
         help_text = "A reusable section combining an image and text."
 
 # ==================================================
-# Category Card Block
-# ==================================================
-
-class CategoryCardBlock(blocks.StructBlock):
-    image = ImageChooserBlock(
-        help_text="Image representing this product category.",
-    )
-
-    title = blocks.CharBlock(
-        max_length=100,
-        help_text="Category name.",
-    )
-
-    description = blocks.TextBlock(
-        required=False,
-        help_text="Short description of this category.",
-    )
-
-    link_label = blocks.CharBlock(
-        max_length=50,
-        required=False,
-        help_text="Optional link or button text.",
-    )
-
-    link_url = blocks.CharBlock(
-        max_length=255,
-        required=False,
-        help_text="Optional destination path or URL.",
-    )
-
-    class Meta: # pyright: ignore[reportIncompatibleVariableOverride]
-        label = "Category card"
-        icon = "folder"
-        help_text = "A card representing a product category."
-
-
-# ==================================================
 # Category Showcase Block
 # ==================================================
 
 class CategoryShowcaseBlock(blocks.StructBlock):
     heading = blocks.CharBlock(
         max_length=200,
-        help_text="Heading displayed above the category cards.",
+        help_text="Heading displayed above the category showcase.",
     )
 
     introduction = blocks.TextBlock(
@@ -187,55 +217,19 @@ class CategoryShowcaseBlock(blocks.StructBlock):
     )
 
     categories = blocks.ListBlock(
-        CategoryCardBlock(),
+        CategoryChooserBlock(
+            help_text="Choose an existing catalog category. Categories are managed under Catalog → Categories.",
+        ),
         min_num=2,
         max_num=8,
-        help_text="Add between 2 and 8 category cards.",
+        help_text="Choose between 2 and 8 existing catalog categories.",
     )
 
     class Meta: # pyright: ignore[reportIncompatibleVariableOverride]
         label = "Category showcase"
         icon = "folder-open-inverse"
         template = "pages/blocks/category_showcase_block.html"
-        help_text = "Display a grid of product category cards."
-
-
-
-# ==================================================
-# Product Showcase Item Block
-# ==================================================
-
-class ProductShowcaseItemBlock(blocks.StructBlock):
-    image = ImageChooserBlock(
-        help_text="Product image. Prefer transparent-background product photography.",
-    )
-
-    name = blocks.CharBlock(
-        max_length=150,
-        help_text="Product name.",
-    )
-
-    description = blocks.TextBlock(
-        required=False,
-        help_text="Short product description.",
-    )
-
-    link_label = blocks.CharBlock(
-        max_length=50,
-        required=False,
-        help_text="Optional link text.",
-    )
-
-    link_url = blocks.CharBlock(
-        max_length=255,
-        required=False,
-        help_text="Optional product page path or URL.",
-    )
-
-    class Meta: # pyright: ignore[reportIncompatibleVariableOverride]
-        label = "Product card"
-        icon = "image"
-        help_text = "A manually curated product showcase card."
+        help_text = "Showcase existing catalog categories. No new categories are created here."
 
 
 # ==================================================
@@ -245,7 +239,7 @@ class ProductShowcaseItemBlock(blocks.StructBlock):
 class ProductShowcaseBlock(blocks.StructBlock):
     heading = blocks.CharBlock(
         max_length=200,
-        help_text="Heading displayed above the products.",
+        help_text="Heading displayed above the product showcase.",
     )
 
     introduction = blocks.TextBlock(
@@ -254,18 +248,19 @@ class ProductShowcaseBlock(blocks.StructBlock):
     )
 
     products = blocks.ListBlock(
-        ProductShowcaseItemBlock(),
+        ProductChooserBlock(
+            help_text="Choose an existing catalog product. Products are managed under Catalog → Products.",
+        ),
         min_num=2,
         max_num=6,
-        help_text="Add between 2 and 6 products to showcase.",
+        help_text="Choose between 2 and 6 existing catalog products.",
     )
 
     class Meta: # pyright: ignore[reportIncompatibleVariableOverride]
         label = "Product showcase"
         icon = "list-ul"
         template = "pages/blocks/product_showcase_block.html"
-        help_text = "Display a curated selection of product cards."
-
+        help_text = "Showcase existing catalog products. No new products are created here."
 
 
 # ==================================================

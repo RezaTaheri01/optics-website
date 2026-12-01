@@ -1,34 +1,45 @@
-
-/* Base typography */
-body {
+html {
     font-family: var(--font-family-en);
-    font-size: var(--font-size-base);
+    font-size: 16px;
     line-height: var(--line-height-base);
     color: var(--color-text);
-    background-color: var(--color-background);
+    background: var(--color-background);
 }
 
-/* Language-specific typography */
-html[lang="en"] body {
-    font-family: var(--font-family-en);
+body {
+    font-family: inherit;
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-base);
+    color: inherit;
+    background: var(--color-background);
+    text-rendering: optimizeLegibility;
 }
 
-html[lang="fa"] body {
+html[lang="fa"] {
     font-family: var(--font-family-fa);
 }
 
-/* Headings */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-    line-height: 1.2;
-    font-weight: 700;
+h1, h2, h3, h4 {
+    color: var(--color-primary-strong);
+    text-wrap: balance;
 }
 
-/* Paragraphs */
-p {
-    line-height: var(--line-height-base);
+p, li {
+    text-wrap: pretty;
+}
+
+a {
+    text-underline-offset: 3px;
+}
+
+button,
+input,
+textarea,
+select {
+    color: inherit;
+}
+
+::placeholder {
+    color: #7a8c99;
+    opacity: 1;
 }

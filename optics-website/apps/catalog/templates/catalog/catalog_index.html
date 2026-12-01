@@ -1,159 +1,73 @@
-
 {% extends "base.html" %}
 {% load static wagtailimages_tags i18n %}
-
 
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'css/pages/catalog.css' %}">
 {% endblock %}
 
 {% block content %}
-
 <section class="catalog-page section">
     <div class="container">
-
-        <!-- Page Header -->
         <header class="catalog-page-header">
             <div class="catalog-page-header-content">
-                <span class="catalog-eyebrow">
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        محصولات ما
-                    {% else %}
-                        PRODUCT CATALOG
-                    {% endif %}
-                </span>
-
-                <h1>
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        دسته‌بندی محصولات
-                    {% else %}
-                        Explore Our Product Categories
-                    {% endif %}
-                </h1>
-
-                <p>
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        محصولات ما را بر اساس دسته‌بندی بررسی کنید و راهکار مناسب کاربرد خود را پیدا کنید.
-                    {% else %}
-                        Explore our optical and photonics products by category
-                        and find the right solutions for your application.
-                    {% endif %}
-                </p>
+                <span class="catalog-eyebrow">{% trans "Product catalog" %}</span>
+                <h1>{% trans "Explore our product categories" %}</h1>
+                <p>{% trans "Explore our optical and photonics products by category and find the right solutions for your application." %}</p>
             </div>
         </header>
 
-        <!-- Category Grid -->
         {% if main_categories %}
             <div class="catalog-category-grid">
-
                 {% for category in main_categories %}
                     <article class="catalog-category-card">
-
-                        <!-- Category Image -->
-                        <a
-                            class="catalog-category-card-image"
-                            href="{% if request.LANGUAGE_CODE == 'fa' %}{% url 'catalog:main_category_detail' main_slug=category.slug_fa|default:category.slug_en %}{% else %}{% url 'catalog:main_category_detail' main_slug=category.slug_en %}{% endif %}"
-                            aria-label="{{ category.name_en }}"
-                        >
-                            {% if category.image %}
-                                {% image category.image fill-720x480 alt=category.name_en %}
+                        <a class="catalog-category-card-image" href="{{ category.url }}"
+                           aria-label="{{ category.name }}">
+                            {% if category.object.image %}
+                                {% image category.object.image fill-720x480 alt=category.image_alt %}
                             {% else %}
                                 <div class="catalog-category-placeholder">
-                                    <span>
-                                        {% if request.LANGUAGE_CODE == "fa" %}
-                                            تصویر موجود نیست
-                                        {% else %}
-                                            Image unavailable
-                                        {% endif %}
-                                    </span>
+                                    <span>{% trans "Image unavailable" %}</span>
                                 </div>
                             {% endif %}
                         </a>
 
-                        <!-- Category Content -->
                         <div class="catalog-category-card-content">
-
                             <div class="catalog-category-card-heading">
-                                <h2>
-                                    {% if request.LANGUAGE_CODE == "fa" and category.name_fa %}
-                                        {{ category.name_fa }}
-                                    {% else %}
-                                        {{ category.name_en }}
-                                    {% endif %}
-                                </h2>
-
-                                <span class="catalog-category-count">
-                                    {{ category.children.count }}
-                                </span>
+                                <h2>{{ category.name }}</h2>
+                                <span class="catalog-category-count">{{ category.count }}</span>
                             </div>
 
-                            <p class="catalog-category-description">
-                                {% if request.LANGUAGE_CODE == "fa" and category.description_fa %}
-                                    {{ category.description_fa }}
-                                {% else %}
-                                    {{ category.description_en }}
-                                {% endif %}
-                            </p>
+                            {% if category.description %}
+                                <p class="catalog-category-description">{{ category.description }}</p>
+                            {% endif %}
 
-                            <!-- Subcategories -->
-                            {% if category.children.all %}
+                            {% if category.subcategories %}
                                 <ul class="catalog-subcategory-list">
-                                    {% for subcategory in category.children.all %}
+                                    {% for subcategory in category.subcategories %}
                                         <li>
-                                            <a
-                                                href="{% if request.LANGUAGE_CODE == 'fa' %}{% url 'catalog:subcategory_detail' main_slug=category.slug_fa|default:category.slug_en sub_slug=subcategory.slug_fa|default:subcategory.slug_en %}{% else %}{% url 'catalog:subcategory_detail' main_slug=category.slug_en sub_slug=subcategory.slug_en %}{% endif %}"
-                                            >
-                                                {% if request.LANGUAGE_CODE == "fa" and subcategory.name_fa %}
-                                                    {{ subcategory.name_fa }}
-                                                {% else %}
-                                                    {{ subcategory.name_en }}
-                                                {% endif %}
-                                                <span aria-hidden="true">&rarr;</span>
+                                            <a href="{{ subcategory.url }}">
+                                                {{ subcategory.name }}
+                                                <span aria-hidden="true">→</span>
                                             </a>
                                         </li>
                                     {% endfor %}
                                 </ul>
                             {% endif %}
 
-                            <!-- View Category -->
-                            <a
-                                class="catalog-category-link"
-                                href="{% if request.LANGUAGE_CODE == 'fa' %}{% url 'catalog:main_category_detail' main_slug=category.slug_fa|default:category.slug_en %}{% else %}{% url 'catalog:main_category_detail' main_slug=category.slug_en %}{% endif %}"
-                            >
-                                {% if request.LANGUAGE_CODE == "fa" %}
-                                    مشاهده دسته‌بندی
-                                {% else %}
-                                    Explore Category
-                                {% endif %}
-                                <span aria-hidden="true">&rarr;</span>
+                            <a class="catalog-category-link" href="{{ category.url }}">
+                                {% trans "Explore category" %}
+                                <span aria-hidden="true">→</span>
                             </a>
-
                         </div>
                     </article>
                 {% endfor %}
-
             </div>
         {% else %}
             <div class="catalog-empty-state">
-                <h2>
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        دسته‌بندی‌ها به‌زودی اضافه می‌شوند
-                    {% else %}
-                        Categories Coming Soon
-                    {% endif %}
-                </h2>
-
-                <p>
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        در حال حاضر دسته‌بندی فعالی برای نمایش وجود ندارد.
-                    {% else %}
-                        There are currently no active product categories to display.
-                    {% endif %}
-                </p>
+                <h2>{% trans "Categories coming soon" %}</h2>
+                <p>{% trans "There are currently no active product categories to display." %}</p>
             </div>
         {% endif %}
-
     </div>
 </section>
-
 {% endblock %}

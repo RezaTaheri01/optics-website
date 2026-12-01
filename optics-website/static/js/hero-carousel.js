@@ -29,7 +29,7 @@
         return groups;
     }
 
-    function enhanceGroup(slides, isPersian) {
+    function enhanceGroup(slides) {
         // A single hero is static: no swipe handlers, carousel controls, or dots.
         if (slides.length < 2) return;
 
@@ -37,8 +37,9 @@
         const carousel = document.createElement("div");
         carousel.className = "hero-carousel";
         carousel.setAttribute("role", "region");
-        carousel.setAttribute("aria-roledescription", isPersian ? "اسلایدر" : "carousel");
-        carousel.setAttribute("aria-label", isPersian ? "اسلایدهای ویژه" : "Featured slides");
+        const labels = slides[0].dataset;
+        carousel.setAttribute("aria-roledescription", "carousel");
+        carousel.setAttribute("aria-label", labels.carouselLabel || "Featured slides");
         carousel.setAttribute("tabindex", "0");
 
         const track = document.createElement("div");
@@ -48,42 +49,38 @@
         slides.forEach((slide, index) => {
             slide.classList.add("hero-carousel-slide");
             slide.setAttribute("role", "group");
-            slide.setAttribute("aria-roledescription", isPersian ? "اسلاید" : "slide");
-            slide.setAttribute("aria-label", isPersian
-                ? `${index + 1} از ${slides.length}`
-                : `${index + 1} of ${slides.length}`);
+            slide.setAttribute("aria-roledescription", labels.slideLabel || "Slide");
+            slide.setAttribute("aria-label", `${index + 1} ${labels.ofLabel || "of"} ${slides.length}`);
             track.appendChild(slide);
         });
 
         const controls = document.createElement("div");
         controls.className = "hero-carousel-controls";
         controls.setAttribute("role", "group");
-        controls.setAttribute("aria-label", isPersian ? "کنترل اسلایدها" : "Slide controls");
+        controls.setAttribute("aria-label", labels.controlsLabel || "Slide controls");
 
         const previousButton = document.createElement("button");
         previousButton.type = "button";
         previousButton.className = "hero-carousel-arrow hero-carousel-prev";
-        previousButton.setAttribute("aria-label", isPersian ? "اسلاید قبلی" : "Previous slide");
+        previousButton.setAttribute("aria-label", labels.previousLabel || "Previous slide");
         previousButton.innerHTML = arrowIcon("previous");
 
         const nextButton = document.createElement("button");
         nextButton.type = "button";
         nextButton.className = "hero-carousel-arrow hero-carousel-next";
-        nextButton.setAttribute("aria-label", isPersian ? "اسلاید بعدی" : "Next slide");
+        nextButton.setAttribute("aria-label", labels.nextLabel || "Next slide");
         nextButton.innerHTML = arrowIcon("next");
 
         const dots = document.createElement("div");
         dots.className = "hero-carousel-dots";
         dots.setAttribute("role", "group");
-        dots.setAttribute("aria-label", isPersian ? "انتخاب اسلاید" : "Choose a slide");
+        dots.setAttribute("aria-label", labels.chooseLabel || "Choose a slide");
 
         const dotButtons = slides.map((slide, index) => {
             const dot = document.createElement("button");
             dot.type = "button";
             dot.className = "hero-carousel-dot";
-            dot.setAttribute("aria-label", isPersian
-                ? `نمایش اسلاید ${index + 1}`
-                : `Go to slide ${index + 1}`);
+            dot.setAttribute("aria-label", `${labels.goToLabel || "Go to slide"} ${index + 1}`);
             dot.setAttribute("aria-current", index === 0 ? "true" : "false");
             dot.addEventListener("click", () => showSlide(index));
             dots.appendChild(dot);
@@ -153,8 +150,7 @@
     function initHeroCarousels() {
         const slides = Array.from(document.querySelectorAll("[data-hero-slide]"));
         if (slides.length < 2) return;
-        const isPersian = document.documentElement.lang.toLowerCase().startsWith("fa");
-        collectAdjacentHeroGroups(slides).forEach((group) => enhanceGroup(group, isPersian));
+        collectAdjacentHeroGroups(slides).forEach((group) => enhanceGroup(group));
     }
 
     if (document.readyState === "loading") {
