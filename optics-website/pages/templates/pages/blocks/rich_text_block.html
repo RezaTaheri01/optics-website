@@ -1,9 +1,6 @@
 {% load wagtailcore_tags %}
-
-<section class="block-rich-text section">
-    <div class="container block-rich-text-container">
-        <div class="block-rich-text-content">
-            {{ value|richtext }}
-        </div>
+<section class="section section--tight rich-text-section">
+    <div class="container container--narrow">
+        <div class="rich-text" dir="auto">{{ value|richtext }}</div>
     </div>
 </section>

@@ -1,35 +1,48 @@
-{% load wagtailimages_tags %}
-
-<section class="block-category-showcase section" data-showcase="category">
+{% load wagtailimages_tags i18n %}
+{# ``items`` is prepared by CategoryShowcaseBlock.get_context (localized, inactive/deleted categories removed). #}
+{% if items %}
+<section class="section showcase" data-showcase>
     <div class="container">
-        <header class="block-section-header">
-            <h2>{{ value.heading }}</h2>
-            {% if value.introduction %}<p>{{ value.introduction }}</p>{% endif %}
-        </header>
-        <div class="block-showcase-stage">
-            {% for category in value.categories %}
-                <article class="block-showcase-feature{% if forloop.first %} is-active{% endif %}" data-showcase-panel="{{ forloop.counter0 }}" {% if not forloop.first %}hidden{% endif %}>
-                    <div class="block-showcase-feature-media">
-                        {% image category.image fill-1400x900 alt=category.title class="block-showcase-feature-image" %}
+        {% include "includes/section_header.html" with heading=value.heading introduction=value.introduction %}
+
+        <div class="showcase__stage">
+            {% for item in items %}
+                <article class="showcase__panel{% if forloop.first %} is-active{% endif %}" id="{{ block.id|default:'category-showcase' }}-panel-{{ forloop.counter0 }}" role="tabpanel" data-showcase-panel{% if not forloop.first %} hidden{% endif %}>
+                    <div class="showcase__text">
+                        {% if item.parent_name %}<p class="eyebrow">{{ item.parent_name }}</p>{% endif %}
+                        <h3 class="showcase__title" dir="auto">{{ item.name }}</h3>
+                        {% if item.description %}<p class="showcase__description" dir="auto">{{ item.description|truncatechars:320 }}</p>{% endif %}
+                        <a class="button button--primary" href="{{ item.url }}">
+                            {% trans "Explore category" %}
+                            {% include "includes/icon.html" with name="arrow-right" class="icon-flip" %}
+                        </a>
                     </div>
-                    <div class="block-showcase-feature-content">
-                        <span class="block-showcase-index">{{ forloop.counter|stringformat:"02d" }}</span>
-                        <h3>{{ category.title }}</h3>
-                        {% if category.description %}<p>{{ category.description }}</p>{% endif %}
-                        {% if category.link_label and category.link_url %}
-                            <a class="button button-primary" href="{{ category.link_url }}">{{ category.link_label }}</a>
+                    <a class="showcase__media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+                        {% if item.image %}
+                            {% image item.image fill-960x680 loading="lazy" alt="" %}
+                        {% else %}
+                            <span class="card__placeholder">{% include "includes/icon.html" with name="grid" %}</span>
                         {% endif %}
-                    </div>
+                    </a>
                 </article>
             {% endfor %}
         </div>
-        <div class="block-showcase-picker" role="tablist" aria-label="Choose a category">
-            {% for category in value.categories %}
-                <button class="block-showcase-picker-item{% if forloop.first %} is-active{% endif %}" type="button" role="tab" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" data-showcase-trigger="{{ forloop.counter0 }}">
-                    <span class="block-showcase-picker-thumb">{% image category.image fill-240x160 alt="" %}</span>
-                    <span class="block-showcase-picker-label">{{ category.title }}</span>
-                </button>
-            {% endfor %}
-        </div>
+
+        {% if items|length > 1 %}
+            <div class="showcase__picker" role="tablist" aria-label="{% trans 'Choose a category' %}">
+                {% for item in items %}
+                    <button class="showcase__tab{% if forloop.first %} is-active{% endif %}" type="button" role="tab"
+                            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                            aria-controls="{{ block.id|default:'category-showcase' }}-panel-{{ forloop.counter0 }}"
+                            tabindex="{% if forloop.first %}0{% else %}-1{% endif %}" data-showcase-trigger>
+                        <span class="showcase__tab-thumb">
+                            {% if item.image %}{% image item.image fill-240x160 loading="lazy" alt="" %}{% endif %}
+                        </span>
+                        <span class="showcase__tab-label" dir="auto">{{ item.name }}</span>
+                    </button>
+                {% endfor %}
+            </div>
+        {% endif %}
     </div>
 </section>
+{% endif %}

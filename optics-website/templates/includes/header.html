@@ -1,118 +1,97 @@
-{% load static wagtailcore_tags wagtailimages_tags i18n %}
+{% load i18n wagtailimages_tags core_tags %}
+{% language_links as languages %}
+<header class="site-header" data-site-header>
+    <div class="container site-header__inner">
+        <a class="brand" href="{{ home_url|default:'/' }}" aria-label="{% blocktrans trimmed with name=localized_site.company_name|default:'Optics' %}{{ name }} — home{% endblocktrans %}">
+            {% with site_settings=settings.site_settings.SiteSettings %}
+                {% if site_settings.logo %}
+                    {% image site_settings.logo height-80 class="brand__logo" alt="" %}
+                {% else %}
+                    <span class="brand__mark" aria-hidden="true"></span>
+                {% endif %}
+            {% endwith %}
+            <span class="brand__name">{{ localized_site.company_name|default:"Optics" }}</span>
+        </a>
 
-<header class="site-header">
-    {# Company branding #}
-    {% with company_name_en=site_settings.company_name_en|default:site_settings.legal_name_en company_name_fa=site_settings.company_name_fa|default:site_settings.legal_name_fa %}
-        {% if site_settings.logo or company_name_en or company_name_fa %}
-            <div class="header-brand">
-                <a href="/{{ request.LANGUAGE_CODE }}/" aria-label="{% if request.LANGUAGE_CODE == 'fa' %}{{ company_name_fa|default:company_name_en }}{% else %}{{ company_name_en|default:company_name_fa }}{% endif %}">
-                    {% if site_settings.logo %}
-                        {% image site_settings.logo width-180 alt="" %}
-                    {% elif request.LANGUAGE_CODE == "fa" %}
-                        {{ company_name_fa|default:company_name_en }}
-                    {% else %}
-                        {{ company_name_en|default:company_name_fa }}
-                    {% endif %}
-                </a>
-            </div>
-        {% endif %}
-    {% endwith %}
-
-    {% if not site_settings.logo and not site_settings.company_name_en and not site_settings.company_name_fa and not site_settings.legal_name_en and not site_settings.legal_name_fa %}
-        <div class="header-brand header-brand-placeholder">
-            <a href="/{{ request.LANGUAGE_CODE }}/" aria-label="Physics Optics home">
-                <span class="brand-mark" aria-hidden="true">PO</span>
-                <span class="brand-name">Physics Optics</span>
-            </a>
-        </div>
-    {% endif %}
-
-    {# Main navigation: configured links plus dynamic category dropdown #}
-    <nav class="main-navigation" aria-label="{% trans 'Main navigation' %}">
-        <ul class="navigation-list">
-            {% if not site_settings.main_navigation %}
-                <li class="navigation-item">
-                    <a href="/{{ request.LANGUAGE_CODE }}/">{% if request.LANGUAGE_CODE == "fa" %}صفحه اصلی{% else %}Home{% endif %}</a>
+        <nav class="primary-nav" id="primary-nav" aria-label="{% trans 'Main navigation' %}" data-primary-nav>
+            <ul class="primary-nav__list" role="list">
+                <li class="primary-nav__item">
+                    <a class="primary-nav__link" href="{{ home_url|default:'/' }}"{% if request.path == home_url %} aria-current="page"{% endif %}>{% trans "Home" %}</a>
                 </li>
-            {% endif %}
-            {% for item in site_settings.main_navigation %}
-                {% if item.value.enabled and item.value.label_en|lower != "products" and item.value.label_fa != "محصولات" %}
-                    <li class="navigation-item">
-                        {% if item.value.page %}
-                            <a href="{% pageurl item.value.page.localized %}" {% if page and page.url == item.value.page.localized.url %}class="active" aria-current="page"{% endif %}>
-                        {% elif item.value.url %}
-                            <a href="{{ item.value.url }}">
-                        {% endif %}
-                            {% if request.LANGUAGE_CODE == "fa" %}
-                                {{ item.value.label_fa|default:item.value.label_en }}
-                            {% else %}
-                                {{ item.value.label_en|default:item.value.label_fa }}
-                            {% endif %}
-                        </a>
+
+                <li class="primary-nav__item primary-nav__item--mega" data-mega>
+                    <button class="primary-nav__link primary-nav__toggle" type="button" aria-expanded="false" aria-controls="mega-products" data-mega-toggle>
+                        {% trans "Products" %}
+                        {% include "includes/icon.html" with name="chevron-down" class="primary-nav__chevron" %}
+                    </button>
+                    {% include "includes/mega_menu.html" %}
+                </li>
+
+                {% for item in navigation_items %}
+                    <li class="primary-nav__item">
+                        <a class="primary-nav__link" href="{{ item.url }}"{% if item.url == request.path %} aria-current="page"{% endif %}{% if not item.is_internal and item.url|slice:":4" == "http" %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
                     </li>
-                {% endif %}
-            {% endfor %}
+                {% endfor %}
+            </ul>
 
-            <li class="navigation-item navigation-item-products">
-                <details class="products-menu">
-                    <summary>
-                        {% if request.LANGUAGE_CODE == "fa" %}محصولات{% else %}Products{% endif %}
-                        <span class="products-menu-chevron" aria-hidden="true"></span>
-                    </summary>
-                    <div class="products-menu-panel">
-                        <div class="products-menu-panel-header">
-                            <div>
-                                <span class="products-menu-eyebrow">{% if request.LANGUAGE_CODE == "fa" %}کاتالوگ{% else %}PRODUCT CATALOG{% endif %}</span>
-                                <h2>{% if request.LANGUAGE_CODE == "fa" %}دسته‌بندی محصولات{% else %}Browse Products{% endif %}</h2>
-                            </div>
-                            <a class="products-menu-all" href="{{ catalog_url }}">
-                                {% if request.LANGUAGE_CODE == "fa" %}همه دسته‌ها{% else %}All categories{% endif %}
-                                <span aria-hidden="true">{% if request.LANGUAGE_CODE == "fa" %}←{% else %}→{% endif %}</span>
+            {# Mobile-only footer of the drawer: language list. #}
+            <div class="primary-nav__mobile-extras">
+                <p class="eyebrow">{% trans "Language" %}</p>
+                <ul class="primary-nav__languages" role="list">
+                    {% for language in languages %}
+                        <li><a href="{{ language.url }}" hreflang="{{ language.code }}" lang="{{ language.code }}"{% if language.is_current %} aria-current="true"{% endif %}>{{ language.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </nav>
+
+        <div class="site-header__actions">
+            <a class="icon-button" href="{% url 'search' %}" aria-controls="header-search" aria-expanded="false" data-search-toggle aria-label="{% trans 'Search' %}" title="{% trans 'Search' %}">
+                {% include "includes/icon.html" with name="search" %}
+            </a>
+
+            <details class="lang-menu" data-lang-menu>
+                <summary class="lang-menu__trigger" aria-label="{% trans 'Change language' %}" title="{% trans 'Change language' %}">
+                    {% include "includes/icon.html" with name="globe" %}
+                    {% for language in languages %}{% if language.is_current %}<span class="lang-menu__current">{{ language.short_name }}</span>{% endif %}{% endfor %}
+                </summary>
+                <ul class="lang-menu__list" role="list">
+                    {% for language in languages %}
+                        <li>
+                            <a class="lang-menu__link" href="{{ language.url }}" hreflang="{{ language.code }}" lang="{{ language.code }}"{% if language.is_current %} aria-current="true"{% endif %}>
+                                <span>{{ language.name }}</span>
+                                <span class="lang-menu__code">{{ language.short_name }}</span>
                             </a>
-                        </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </details>
 
-                        {% if header_categories %}
-                            <div class="products-menu-categories">
-                                {% for category in header_categories %}
-                                    <section class="products-menu-category">
-                                        <h3><a href="{{ category.url }}">{{ category.name }}</a></h3>
-                                        {% if category.subcategories %}
-                                            <ul>
-                                                {% for subcategory in category.subcategories %}
-                                                    <li><a href="{{ subcategory.url }}">{{ subcategory.name }}</a></li>
-                                                {% endfor %}
-                                            </ul>
-                                        {% endif %}
-                                    </section>
-                                {% endfor %}
-                            </div>
-                        {% else %}
-                            <p class="products-menu-empty">
-                                {% if request.LANGUAGE_CODE == "fa" %}دسته‌بندی محصولات به‌زودی اضافه می‌شود.{% else %}Product categories will appear here as they are added.{% endif %}
-                            </p>
-                        {% endif %}
-                    </div>
-                </details>
-            </li>
-        </ul>
-    </nav>
+            <button class="icon-button theme-toggle" type="button" data-theme-toggle
+                    aria-label="{% trans 'Toggle dark mode' %}" title="{% trans 'Toggle dark mode' %}" aria-pressed="false">
+                {% include "includes/icon.html" with name="moon" class="theme-toggle__moon" %}
+                {% include "includes/icon.html" with name="sun" class="theme-toggle__sun" %}
+            </button>
 
-    {# Language switcher #}
-    <nav class="language-switcher" aria-label="{% trans 'Language selection' %}">
-        {% if page %}
-            {% for translation in page.get_translations.live %}
-                {% if translation.locale.language_code == "en" %}
-                    <a href="{% pageurl translation %}" lang="en" hreflang="en" {% if request.LANGUAGE_CODE == "en" %}aria-current="page"{% endif %}>EN</a>
-                {% elif translation.locale.language_code == "fa" %}
-                    <a href="{% pageurl translation %}" lang="fa" hreflang="fa" {% if request.LANGUAGE_CODE == "fa" %}aria-current="page"{% endif %}>فارسی</a>
-                {% endif %}
-            {% endfor %}
-        {% elif language_switch_urls %}
-            <a href="{{ language_switch_urls.en }}" lang="en" hreflang="en" {% if request.LANGUAGE_CODE == "en" %}aria-current="page"{% endif %}>EN</a>
-            <a href="{{ language_switch_urls.fa }}" lang="fa" hreflang="fa" {% if request.LANGUAGE_CODE == "fa" %}aria-current="page"{% endif %}>فارسی</a>
-        {% else %}
-            <a href="/en/" lang="en" hreflang="en" {% if request.LANGUAGE_CODE == "en" %}aria-current="page"{% endif %}>EN</a>
-            <a href="/fa/" lang="fa" hreflang="fa" {% if request.LANGUAGE_CODE == "fa" %}aria-current="page"{% endif %}>فارسی</a>
-        {% endif %}
-    </nav>
+            <button class="icon-button menu-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" data-menu-toggle
+                    aria-label="{% trans 'Open menu' %}" data-label-open="{% trans 'Open menu' %}" data-label-close="{% trans 'Close menu' %}">
+                {% include "includes/icon.html" with name="menu" class="menu-toggle__open" %}
+                {% include "includes/icon.html" with name="close" class="menu-toggle__close" %}
+            </button>
+        </div>
+    </div>
+
+    <div class="header-search" id="header-search" data-header-search hidden>
+        <form class="container header-search__form" action="{% url 'search' %}" method="get" role="search">
+            <label class="visually-hidden" for="header-search-input">{% trans "Search products and pages" %}</label>
+            {% include "includes/icon.html" with name="search" class="header-search__icon" %}
+            <input class="header-search__input" id="header-search-input" type="search" name="query"
+                   placeholder="{% trans 'Search by product name, SKU or keyword…' %}" autocomplete="off" required>
+            <button class="button button--primary button--sm" type="submit">{% trans "Search" %}</button>
+            <button class="icon-button" type="button" data-search-close aria-label="{% trans 'Close search' %}">
+                {% include "includes/icon.html" with name="close" %}
+            </button>
+        </form>
+    </div>
 </header>
+<div class="nav-backdrop" data-nav-backdrop hidden></div>

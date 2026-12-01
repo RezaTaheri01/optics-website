@@ -1,0 +1,13 @@
+{# Section heading. Context: heading, introduction (optional), eyebrow (optional), heading_id (optional), link_url/link_label (optional). #}
+{% if heading or introduction %}
+    <div class="section-header">
+        <div class="section-header__text">
+            {% if eyebrow %}<p class="eyebrow">{{ eyebrow }}</p>{% endif %}
+            {% if heading %}<h2 class="section-header__title"{% if heading_id %} id="{{ heading_id }}"{% endif %} dir="auto">{{ heading }}</h2>{% endif %}
+            {% if introduction %}<p class="section-header__intro" dir="auto">{{ introduction }}</p>{% endif %}
+        </div>
+        {% if link_url and link_label %}
+            <a class="link-arrow" href="{{ link_url }}">{{ link_label }}{% include "includes/icon.html" with name="arrow-right" class="icon-flip" %}</a>
+        {% endif %}
+    </div>
+{% endif %}

@@ -1,0 +1,30 @@
+{% load i18n %}
+{% if specifications %}
+    <section class="product-section" aria-labelledby="product-specifications-title">
+        <h2 class="product-section__title" id="product-specifications-title">{% trans "Technical specifications" %}</h2>
+        <div class="spec-table__wrapper">
+            <table class="spec-table">
+                <caption class="visually-hidden">{% blocktrans trimmed with name=product_name %}Technical specifications of {{ name }}{% endblocktrans %}</caption>
+                <tbody>
+                    {% for specification in specifications %}
+                        <tr>
+                            <th scope="row" dir="auto">{{ specification.name }}</th>
+                            <td>
+                                {% if specification.boolean_value is not None %}
+                                    {% if specification.boolean_value %}
+                                        <span class="spec-flag spec-flag--yes">{% include "includes/icon.html" with name="check" %}<span>{% trans "Yes" %}</span></span>
+                                    {% else %}
+                                        <span class="spec-flag spec-flag--no">{% include "includes/icon.html" with name="minus" %}<span>{% trans "No" %}</span></span>
+                                    {% endif %}
+                                {% else %}
+                                    <span dir="auto">{{ specification.value }}</span>
+                                    {% if specification.unit %}<span class="spec-table__unit" dir="ltr">{{ specification.unit }}</span>{% endif %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endif %}

@@ -1,7 +1,19 @@
 {% extends "base.html" %}
 
-{% block body_class %}template-homepage{% endblock %}
+{% block body_class %}template-homepage{% if page.body.0.block_type == "hero" %} has-overlay-header{% endif %}{% endblock %}
+
+{% block extra_css %}
+    {% include "includes/block_styles.html" %}
+{% endblock %}
 
 {% block content %}
-    {% include "includes/streamfield.html" %}
+    {% if page.body %}
+        {% include "includes/streamfield.html" %}
+    {% else %}
+        {% include "includes/page_hero.html" with title=page.title %}
+    {% endif %}
 {% endblock content %}
+
+{% block extra_js %}
+    {% include "includes/block_scripts.html" %}
+{% endblock %}

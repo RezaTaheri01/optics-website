@@ -1,13 +1,40 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-    <head>
-        <meta charset="utf-8" />
-        <title>Internal server error</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-    </head>
-    <body>
-        <h1>Internal server error</h1>
-
-        <h2>Sorry, there seems to be an error. Please try again soon.</h2>
-    </body>
+{% load i18n static %}<!DOCTYPE html>
+{# Rendered without context processors (Django's server_error view), so it must stay self-contained. #}
+{% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as LANGUAGE_BIDI %}
+<html lang="{{ LANGUAGE_CODE|default:'en' }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="color-scheme" content="light dark">
+    <title>{% trans "Internal server error" %}</title>
+    <script>
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem("theme"); } catch (error) {}
+            if (theme !== "light" && theme !== "dark") {
+                theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            }
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+    <link rel="stylesheet" href="{% static 'css/base/variables.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base/reset.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base/typography.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base/global.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout/container.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components/components.css' %}">
+</head>
+<body>
+    <main class="error-page">
+        <div class="container error-page__inner">
+            <p class="error-page__code" aria-hidden="true">500</p>
+            <h1 class="error-page__title">{% trans "Internal server error" %}</h1>
+            <p class="error-page__text">{% trans "Sorry, there seems to be an error. Please try again soon." %}</p>
+            <div class="error-page__actions">
+                <a class="button button--primary" href="/{{ LANGUAGE_CODE|default:'en' }}/">{% trans "Back to home" %}</a>
+            </div>
+        </div>
+    </main>
+</body>
 </html>

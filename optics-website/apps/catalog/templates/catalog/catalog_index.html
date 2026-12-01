@@ -1,159 +1,65 @@
-
 {% extends "base.html" %}
-{% load static wagtailimages_tags i18n %}
+{% load i18n static wagtailimages_tags %}
 
+{% block body_class %}template-catalog-index{% endblock %}
 
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'css/pages/catalog.css' %}">
 {% endblock %}
 
 {% block content %}
+    {% trans "Product catalog" as catalog_title %}
+    {% trans "Explore our optical and photonics products by category." as catalog_lead %}
+    {% trans "Catalog" as catalog_eyebrow %}
+    {% include "includes/page_hero.html" with title=catalog_title description=catalog_lead eyebrow=catalog_eyebrow crumbs=breadcrumbs %}
 
-<section class="catalog-page section">
-    <div class="container">
-
-        <!-- Page Header -->
-        <header class="catalog-page-header">
-            <div class="catalog-page-header-content">
-                <span class="catalog-eyebrow">
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        محصولات ما
-                    {% else %}
-                        PRODUCT CATALOG
-                    {% endif %}
-                </span>
-
-                <h1>
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        دسته‌بندی محصولات
-                    {% else %}
-                        Explore Our Product Categories
-                    {% endif %}
-                </h1>
-
-                <p>
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        محصولات ما را بر اساس دسته‌بندی بررسی کنید و راهکار مناسب کاربرد خود را پیدا کنید.
-                    {% else %}
-                        Explore our optical and photonics products by category
-                        and find the right solutions for your application.
-                    {% endif %}
-                </p>
-            </div>
-        </header>
-
-        <!-- Category Grid -->
-        {% if main_categories %}
-            <div class="catalog-category-grid">
-
-                {% for category in main_categories %}
-                    <article class="catalog-category-card">
-
-                        <!-- Category Image -->
-                        <a
-                            class="catalog-category-card-image"
-                            href="{% if request.LANGUAGE_CODE == 'fa' %}{% url 'catalog:main_category_detail' main_slug=category.slug_fa|default:category.slug_en %}{% else %}{% url 'catalog:main_category_detail' main_slug=category.slug_en %}{% endif %}"
-                            aria-label="{{ category.name_en }}"
-                        >
-                            {% if category.image %}
-                                {% image category.image fill-720x480 alt=category.name_en %}
-                            {% else %}
-                                <div class="catalog-category-placeholder">
-                                    <span>
-                                        {% if request.LANGUAGE_CODE == "fa" %}
-                                            تصویر موجود نیست
-                                        {% else %}
-                                            Image unavailable
-                                        {% endif %}
-                                    </span>
-                                </div>
-                            {% endif %}
-                        </a>
-
-                        <!-- Category Content -->
-                        <div class="catalog-category-card-content">
-
-                            <div class="catalog-category-card-heading">
-                                <h2>
-                                    {% if request.LANGUAGE_CODE == "fa" and category.name_fa %}
-                                        {{ category.name_fa }}
-                                    {% else %}
-                                        {{ category.name_en }}
-                                    {% endif %}
-                                </h2>
-
-                                <span class="catalog-category-count">
-                                    {{ category.children.count }}
-                                </span>
-                            </div>
-
-                            <p class="catalog-category-description">
-                                {% if request.LANGUAGE_CODE == "fa" and category.description_fa %}
-                                    {{ category.description_fa }}
+    <section class="section catalog-index">
+        <div class="container">
+            {% if main_categories %}
+                <ol class="category-rows" role="list">
+                    {% for category in main_categories %}
+                        <li class="category-row">
+                            <a class="category-row__media" href="{{ category.url }}" tabindex="-1" aria-hidden="true">
+                                {% if category.object.image %}
+                                    {% image category.object.image fill-800x560 loading="lazy" alt="" %}
                                 {% else %}
-                                    {{ category.description_en }}
+                                    <span class="card__placeholder">{% include "includes/icon.html" with name="grid" %}</span>
                                 {% endif %}
-                            </p>
-
-                            <!-- Subcategories -->
-                            {% if category.children.all %}
-                                <ul class="catalog-subcategory-list">
-                                    {% for subcategory in category.children.all %}
-                                        <li>
-                                            <a
-                                                href="{% if request.LANGUAGE_CODE == 'fa' %}{% url 'catalog:subcategory_detail' main_slug=category.slug_fa|default:category.slug_en sub_slug=subcategory.slug_fa|default:subcategory.slug_en %}{% else %}{% url 'catalog:subcategory_detail' main_slug=category.slug_en sub_slug=subcategory.slug_en %}{% endif %}"
-                                            >
-                                                {% if request.LANGUAGE_CODE == "fa" and subcategory.name_fa %}
-                                                    {{ subcategory.name_fa }}
-                                                {% else %}
-                                                    {{ subcategory.name_en }}
-                                                {% endif %}
-                                                <span aria-hidden="true">&rarr;</span>
-                                            </a>
-                                        </li>
-                                    {% endfor %}
-                                </ul>
-                            {% endif %}
-
-                            <!-- View Category -->
-                            <a
-                                class="catalog-category-link"
-                                href="{% if request.LANGUAGE_CODE == 'fa' %}{% url 'catalog:main_category_detail' main_slug=category.slug_fa|default:category.slug_en %}{% else %}{% url 'catalog:main_category_detail' main_slug=category.slug_en %}{% endif %}"
-                            >
-                                {% if request.LANGUAGE_CODE == "fa" %}
-                                    مشاهده دسته‌بندی
-                                {% else %}
-                                    Explore Category
-                                {% endif %}
-                                <span aria-hidden="true">&rarr;</span>
                             </a>
-
-                        </div>
-                    </article>
-                {% endfor %}
-
-            </div>
-        {% else %}
-            <div class="catalog-empty-state">
-                <h2>
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        دسته‌بندی‌ها به‌زودی اضافه می‌شوند
-                    {% else %}
-                        Categories Coming Soon
-                    {% endif %}
-                </h2>
-
-                <p>
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        در حال حاضر دسته‌بندی فعالی برای نمایش وجود ندارد.
-                    {% else %}
-                        There are currently no active product categories to display.
-                    {% endif %}
-                </p>
-            </div>
-        {% endif %}
-
-    </div>
-</section>
-
+                            <div class="category-row__body">
+                                <p class="category-row__index" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</p>
+                                <h2 class="category-row__title" dir="auto"><a href="{{ category.url }}">{{ category.name }}</a></h2>
+                                {% if category.description %}
+                                    <p class="category-row__text" dir="auto">{{ category.description|truncatechars:240 }}</p>
+                                {% endif %}
+                                {% if category.subcategories %}
+                                    <p class="category-row__count">
+                                        {% blocktrans trimmed count counter=category.count %}
+                                            {{ counter }} subcategory
+                                        {% plural %}
+                                            {{ counter }} subcategories
+                                        {% endblocktrans %}
+                                    </p>
+                                    <ul class="chip-list" role="list">
+                                        {% for subcategory in category.subcategories %}
+                                            <li><a class="chip" href="{{ subcategory.url }}">{{ subcategory.name }}</a></li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                                <a class="button button--outline" href="{{ category.url }}">
+                                    {% blocktrans trimmed with name=category.name %}Explore {{ name }}{% endblocktrans %}
+                                    {% include "includes/icon.html" with name="arrow-right" class="icon-flip" %}
+                                </a>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% else %}
+                <div class="empty-state">
+                    {% include "includes/icon.html" with name="grid" %}
+                    <p>{% trans "No product categories are available yet." %}</p>
+                </div>
+            {% endif %}
+        </div>
+    </section>
 {% endblock %}

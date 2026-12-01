@@ -1,34 +1,62 @@
-
-/* Base typography */
 body {
     font-family: var(--font-family-en);
     font-size: var(--font-size-base);
     line-height: var(--line-height-base);
     color: var(--color-text);
-    background-color: var(--color-background);
+    background: var(--color-bg);
 }
 
-/* Language-specific typography */
-html[lang="en"] body {
-    font-family: var(--font-family-en);
-}
-
+:lang(fa) body,
 html[lang="fa"] body {
     font-family: var(--font-family-fa);
 }
 
-/* Headings */
 h1,
 h2,
 h3,
 h4,
 h5,
 h6 {
-    line-height: 1.2;
+    color: var(--color-heading);
     font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -.02em;
+    text-wrap: balance;
 }
 
-/* Paragraphs */
+html[lang="fa"] :is(h1, h2, h3, h4, h5, h6) {
+    letter-spacing: 0;
+    line-height: 1.4;
+}
+
+h1 { font-size: var(--text-4xl); }
+h2 { font-size: var(--text-3xl); }
+h3 { font-size: var(--text-xl); }
+h4 { font-size: var(--text-lg); }
+
 p {
-    line-height: var(--line-height-base);
+    text-wrap: pretty;
+}
+
+a {
+    color: var(--color-primary);
+    text-decoration-thickness: 1px;
+    text-underline-offset: .2em;
+    transition: color var(--transition-fast);
+}
+
+a:hover {
+    color: var(--color-primary-hover);
+}
+
+strong,
+b {
+    font-weight: 650;
+    color: var(--color-heading);
+}
+
+code,
+kbd {
+    font-family: var(--font-family-mono);
+    font-size: .92em;
 }

@@ -1,0 +1,52 @@
+{% load i18n wagtailimages_tags %}
+<div class="mega" id="mega-products" data-mega-panel>
+    <div class="container mega__inner">
+        {% if header_categories %}
+            <ul class="mega__categories" role="list">
+                {% for category in header_categories %}
+                    <li>
+                        <a class="mega__category{% if forloop.first %} is-active{% endif %}" href="{{ category.url }}" data-mega-category="{{ forloop.counter0 }}">
+                            <span>{{ category.name }}</span>
+                            {% include "includes/icon.html" with name="chevron-right" class="icon-flip" %}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+
+            <div class="mega__panels">
+                {% for category in header_categories %}
+                    <section class="mega__panel{% if forloop.first %} is-active{% endif %}" data-mega-panel-index="{{ forloop.counter0 }}" aria-label="{{ category.name }}">
+                        <div class="mega__panel-body">
+                            <a class="mega__panel-title" href="{{ category.url }}">{{ category.name }}</a>
+                            {% if category.subcategories %}
+                                <ul class="mega__subcategories" role="list">
+                                    {% for subcategory in category.subcategories %}
+                                        <li><a href="{{ subcategory.url }}">{{ subcategory.name }}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="mega__empty">{% trans "Subcategories coming soon." %}</p>
+                            {% endif %}
+                        </div>
+                        <a class="mega__preview" href="{{ category.url }}" tabindex="-1" aria-hidden="true">
+                            {% if category.image %}
+                                {% image category.image fill-480x320 loading="lazy" alt="" %}
+                            {% else %}
+                                <span class="mega__preview-fallback">{% include "includes/icon.html" with name="grid" %}</span>
+                            {% endif %}
+                        </a>
+                    </section>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="mega__empty">{% trans "No product categories are available yet." %}</p>
+        {% endif %}
+
+        <div class="mega__footer">
+            <a class="link-arrow" href="{{ catalog_url }}">
+                {% trans "Browse the full catalog" %}
+                {% include "includes/icon.html" with name="arrow-right" class="icon-flip" %}
+            </a>
+        </div>
+    </div>
+</div>

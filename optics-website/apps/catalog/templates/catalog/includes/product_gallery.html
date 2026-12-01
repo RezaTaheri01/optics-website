@@ -1,0 +1,59 @@
+{% load i18n wagtailimages_tags %}
+{# Context: product, product_name, additional_images = [{image, caption}]. Enhanced by static/js/product-gallery.js. #}
+<div class="product-gallery" data-product-gallery>
+    <figure class="product-gallery__stage">
+        {% if product.primary_image %}
+            {% image product.primary_image width-1200 as primary_large %}
+            {% image product.primary_image width-800 as primary_medium %}
+            {% image product.primary_image width-480 as primary_small %}
+            <img class="product-gallery__image" data-gallery-image
+                 src="{{ primary_medium.url }}"
+                 srcset="{{ primary_small.url }} 480w, {{ primary_medium.url }} 800w, {{ primary_large.url }} 1200w"
+                 sizes="(max-width: 960px) 100vw, 50vw"
+                 alt="{{ product_name }}"
+                 width="{{ primary_medium.width }}" height="{{ primary_medium.height }}"
+                 fetchpriority="high" decoding="async">
+        {% elif additional_images %}
+            {% with first=additional_images.0 %}
+                {% image first.image width-800 as first_medium %}
+                <img class="product-gallery__image" data-gallery-image src="{{ first_medium.url }}"
+                     alt="{{ first.caption|default:product_name }}"
+                     width="{{ first_medium.width }}" height="{{ first_medium.height }}" decoding="async">
+            {% endwith %}
+        {% else %}
+            <div class="product-gallery__placeholder">
+                {% include "includes/icon.html" with name="image" %}
+                <span>{% trans "No image available" %}</span>
+            </div>
+        {% endif %}
+        <figcaption class="product-gallery__caption" data-gallery-caption{% if not additional_images.0.caption or product.primary_image %} hidden{% endif %}>{% if not product.primary_image %}{{ additional_images.0.caption }}{% endif %}</figcaption>
+    </figure>
+
+    {% if additional_images %}
+        <ul class="product-gallery__thumbs" role="list" aria-label="{% trans 'Product images' %}">
+            {% if product.primary_image %}
+                {% image product.primary_image fill-160x160 as primary_thumbnail %}
+                {% image product.primary_image width-1200 as primary_large %}
+                <li>
+                    <button type="button" class="product-gallery__thumb is-active" aria-pressed="true"
+                            data-image="{{ primary_large.url }}" data-alt="{{ product_name }}" data-caption=""
+                            aria-label="{% blocktrans trimmed with number=1 %}Show image {{ number }}{% endblocktrans %}">
+                        <img src="{{ primary_thumbnail.url }}" alt="" width="80" height="80" loading="lazy" decoding="async">
+                    </button>
+                </li>
+            {% endif %}
+            {% for item in additional_images %}
+                {% image item.image fill-160x160 as thumbnail %}
+                {% image item.image width-1200 as large_image %}
+                <li>
+                    <button type="button" class="product-gallery__thumb{% if not product.primary_image and forloop.first %} is-active{% endif %}"
+                            aria-pressed="{% if not product.primary_image and forloop.first %}true{% else %}false{% endif %}"
+                            data-image="{{ large_image.url }}" data-alt="{{ item.caption|default:product_name }}" data-caption="{{ item.caption }}"
+                            aria-label="{% if product.primary_image %}{% blocktrans trimmed with number=forloop.counter|add:1 %}Show image {{ number }}{% endblocktrans %}{% else %}{% blocktrans trimmed with number=forloop.counter %}Show image {{ number }}{% endblocktrans %}{% endif %}">
+                        <img src="{{ thumbnail.url }}" alt="" width="80" height="80" loading="lazy" decoding="async">
+                    </button>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>

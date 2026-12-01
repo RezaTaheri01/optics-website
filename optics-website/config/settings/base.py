@@ -11,9 +11,11 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
 from pathlib import Path
 
+from django.utils.translation import gettext_lazy as _
+
+# Build paths inside the project like this: BASE_DIR / 'subdir'.
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 BASE_DIR = PROJECT_DIR.parent
 
@@ -53,6 +55,7 @@ INSTALLED_APPS = [
 
     # Local applications
     "pages",
+    "apps.core.apps.CoreConfig",
     "apps.catalog.apps.CatalogConfig",
     "apps.quotes.apps.QuotesConfig",
     "apps.partnerships.apps.PartnershipsConfig",
@@ -88,6 +91,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "wagtail.contrib.settings.context_processors.settings",
                 "apps.catalog.context_processors.product_navigation",
+                "apps.site_settings.context_processors.site_navigation",
             ],
         },
     },
@@ -137,15 +141,17 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = "en"
 
 LANGUAGES = [
-    ("en", "English"),
-    ("fa", "Persian"),
+    ("en", _("English")),
+    ("fa", _("Persian")),
 ]
 
-TIME_ZONE = "UTC"
+TIME_ZONE = os.getenv("DJANGO_TIME_ZONE", "UTC")
 
 USE_I18N = True
 
 USE_TZ = True
+
+LOCALE_PATHS = [BASE_DIR / "locale"]
 
 
 # Wagtail internationalization
@@ -169,7 +175,7 @@ STATICFILES_DIRS = [
 ]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-MEDIA_URL = "media/"
+MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 # Default storage settings
@@ -190,7 +196,7 @@ DATA_UPLOAD_MAX_NUMBER_FIELDS = 10_000
 
 # Wagtail settings
 
-WAGTAIL_SITE_NAME = "config"
+WAGTAIL_SITE_NAME = os.getenv("WAGTAIL_SITE_NAME", "Optics Website")
 
 # Search
 # https://docs.wagtail.org/en/stable/topics/search/backends.html

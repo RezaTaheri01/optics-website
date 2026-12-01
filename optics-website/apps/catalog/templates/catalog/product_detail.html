@@ -1,142 +1,107 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static wagtailcore_tags %}
+
+{% block body_class %}template-product-detail{% endblock %}
+
+{% block structured_data %}
+    <script type="application/ld+json">{{ product_schema }}</script>
+    <script type="application/ld+json">{{ breadcrumb_schema }}</script>
+{% endblock %}
 
 {% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/pages/catalog.css' %}">
     <link rel="stylesheet" href="{% static 'css/pages/product-detail.css' %}">
 {% endblock %}
 
-{% block og_type %}product{% endblock %}
-
 {% block content %}
-<div class="product-detail-page">
+    <div class="product-topbar">
+        <div class="container">
+            {% include "includes/breadcrumbs.html" with crumbs=breadcrumbs %}
+        </div>
+    </div>
 
-    <nav class="catalog-breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
+    <article class="product" aria-labelledby="product-title">
+        <section class="section section--tight">
+            <div class="container product__layout">
+                <div class="product__gallery">
+                    {% include "catalog/includes/product_gallery.html" %}
+                </div>
 
-        <a href="{% url 'catalog:index' %}">
-            {% if request.LANGUAGE_CODE == "fa" %}
-                دسته‌بندی محصولات
-            {% else %}
-                Catalog
-            {% endif %}
-        </a>
+                <div class="product__summary">
+                    <a class="tag" href="{{ subcategory_url }}">{{ subcategory_name }}</a>
+                    <h1 class="product__title" id="product-title" dir="auto">{{ product_name }}</h1>
+                    <p class="product__sku">
+                        <span class="product__sku-label">{% trans "SKU" %}</span>
+                        <span class="product__sku-value" dir="ltr">{{ product.sku }}</span>
+                    </p>
 
-        <span aria-hidden="true">/</span>
+                    {% if product_short_description %}
+                        <p class="product__lead" dir="auto">{{ product_short_description }}</p>
+                    {% endif %}
 
-        <a href="
-            {% if request.LANGUAGE_CODE == 'fa' %}
-                {% url 'catalog:main_category_detail' main_slug=main_category.slug_fa|default:main_category.slug_en %}
-            {% else %}
-                {% url 'catalog:main_category_detail' main_slug=main_category.slug_en %}
-            {% endif %}
-        ">
-            {% if request.LANGUAGE_CODE == "fa" %}
-                {{ main_category.name_fa|default:main_category.name_en }}
-            {% else %}
-                {{ main_category.name_en }}
-            {% endif %}
-        </a>
+                    <div class="product__actions">
+                        {% if localized_site.quotation_email %}
+                            <a class="button button--primary" href="mailto:{{ localized_site.quotation_email }}?subject={{ product.sku|urlencode }}%20%E2%80%94%20{{ product_name|urlencode }}">
+                                {% include "includes/icon.html" with name="mail" %}
+                                {% trans "Request a quotation" %}
+                            </a>
+                        {% endif %}
+                        <a class="button button--outline" href="{{ subcategory_url }}">
+                            {% include "includes/icon.html" with name="chevron-left" class="icon-flip" %}
+                            {% blocktrans trimmed with name=subcategory_name %}Back to {{ name }}{% endblocktrans %}
+                        </a>
+                    </div>
 
-        <span aria-hidden="true">/</span>
-
-        <a href="
-            {% if request.LANGUAGE_CODE == 'fa' %}
-                {% url 'catalog:subcategory_detail'
-                    main_slug=main_category.slug_fa|default:main_category.slug_en
-                    sub_slug=subcategory.slug_fa|default:subcategory.slug_en
-                %}
-            {% else %}
-                {% url 'catalog:subcategory_detail'
-                    main_slug=main_category.slug_en
-                    sub_slug=subcategory.slug_en
-                %}
-            {% endif %}
-        ">
-            {% if request.LANGUAGE_CODE == "fa" %}
-                {{ subcategory.name_fa|default:subcategory.name_en }}
-            {% else %}
-                {{ subcategory.name_en }}
-            {% endif %}
-        </a>
-
-        <span aria-hidden="true">/</span>
-
-        <span aria-current="page">
-            {% if request.LANGUAGE_CODE == "fa" %}
-                {{ product.name_fa|default:product.name_en }}
-            {% else %}
-                {{ product.name_en }}
-            {% endif %}
-        </span>
-
-    </nav>
-
-
-    <section class="product-detail-main" aria-labelledby="product-title">
-
-        {% include "includes/catalog/product_gallery.html" %}
-
-        <div class="product-detail-info">
-
-            <div class="product-detail-category">
-                {% if request.LANGUAGE_CODE == "fa" %}
-                    {{ subcategory.name_fa|default:subcategory.name_en }}
-                {% else %}
-                    {{ subcategory.name_en }}
-                {% endif %}
-            </div>
-
-            <h1 id="product-title">
-                {% if request.LANGUAGE_CODE == "fa" %}
-                    {{ product.name_fa|default:product.name_en }}
-                {% else %}
-                    {{ product.name_en }}
-                {% endif %}
-            </h1>
-
-            <div class="product-detail-sku">
-                <span>{% trans "SKU" %}:</span>
-                <strong>{{ product.sku }}</strong>
-            </div>
-
-            {% if product.short_description_en or product.short_description_fa %}
-                <div class="product-detail-short-description">
-                    {% if request.LANGUAGE_CODE == "fa" %}
-                        {{ product.short_description_fa|default:product.short_description_en|linebreaks }}
-                    {% else %}
-                        {{ product.short_description_en|default:product.short_description_fa|linebreaks }}
+                    {% if specifications %}
+                        <dl class="product__highlights">
+                            {% for specification in specifications|slice:":4" %}
+                                <div>
+                                    <dt dir="auto">{{ specification.name }}</dt>
+                                    <dd>
+                                        {% if specification.boolean_value is not None %}
+                                            {% if specification.boolean_value %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}
+                                        {% else %}
+                                            <span dir="auto">{{ specification.value }}</span>{% if specification.unit %} <span dir="ltr">{{ specification.unit }}</span>{% endif %}
+                                        {% endif %}
+                                    </dd>
+                                </div>
+                            {% endfor %}
+                        </dl>
                     {% endif %}
                 </div>
-            {% endif %}
+            </div>
+        </section>
 
-        </div>
+        {% if product_description or specifications %}
+            <section class="section section--alt">
+                <div class="container product__details">
+                    {% if product_description %}
+                        <section class="product-section" aria-labelledby="product-description-title">
+                            <h2 class="product-section__title" id="product-description-title">{% trans "Product description" %}</h2>
+                            <div class="rich-text" dir="auto">{{ product_description|richtext }}</div>
+                        </section>
+                    {% endif %}
+                    {% include "catalog/includes/product_specifications.html" %}
+                </div>
+            </section>
+        {% endif %}
+    </article>
 
-    </section>
-
-
-    {% if product.description_en or product.description_fa %}
-        <section
-            class="product-description-section"
-            aria-labelledby="product-description-title"
-        >
-            <h2 id="product-description-title">
-                {% trans "Product Description" %}
-            </h2>
-
-            <div class="product-description-content">
-                {% if request.LANGUAGE_CODE == "fa" %}
-                    {{ product.description_fa|default:product.description_en }}
-                {% else %}
-                    {{ product.description_en|default:product.description_fa }}
-                {% endif %}
+    {% if related_products %}
+        <section class="section" aria-labelledby="related-heading">
+            <div class="container">
+                {% trans "Related products" as related_heading %}
+                {% trans "View all" as view_all_label %}
+                {% include "includes/section_header.html" with heading=related_heading heading_id="related-heading" link_url=subcategory_url link_label=view_all_label %}
+                <ul class="card-grid card-grid--4" role="list">
+                    {% for card in related_products %}
+                        <li>{% include "catalog/includes/product_card.html" %}</li>
+                    {% endfor %}
+                </ul>
             </div>
         </section>
     {% endif %}
-
-    {% include "includes/catalog/product_specifications.html" %}
-
-</div>
 {% endblock %}
-
 
 {% block extra_js %}
     <script src="{% static 'js/product-gallery.js' %}" defer></script>

@@ -1,0 +1,22 @@
+{% load i18n wagtailimages_tags %}
+{# Context: card = {object, name, description, url} (built by catalog views). #}
+<article class="card product-card">
+    <a class="card__media" href="{{ card.url }}" tabindex="-1" aria-hidden="true">
+        {% if card.object.primary_image %}
+            {% image card.object.primary_image fill-640x480 loading="lazy" alt="" %}
+        {% else %}
+            <span class="card__placeholder">{% include "includes/icon.html" with name="image" %}</span>
+        {% endif %}
+    </a>
+    <div class="card__body">
+        <p class="card__meta"><span class="visually-hidden">{% trans "SKU" %}: </span><span dir="ltr">{{ card.object.sku }}</span></p>
+        <h3 class="card__title" dir="auto"><a class="card__link" href="{{ card.url }}">{{ card.name }}</a></h3>
+        {% if card.description %}
+            <p class="card__text" dir="auto">{{ card.description|truncatechars:150 }}</p>
+        {% endif %}
+        <span class="card__cta" aria-hidden="true">
+            {% trans "View details" %}
+            {% include "includes/icon.html" with name="arrow-right" class="icon-flip" %}
+        </span>
+    </div>
+</article>

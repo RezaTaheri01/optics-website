@@ -9,7 +9,6 @@
 .gitignore
 
 # Django generated files
-/media/
 /staticfiles/
 *.sqlite3
 

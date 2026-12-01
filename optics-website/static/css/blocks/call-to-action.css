@@ -1,7 +1,68 @@
-.block-call-to-action { background: #f1f7fb; }
-.block-call-to-action-container { display: flex; align-items: center; justify-content: space-between; gap: clamp(1.5rem, 4vw, 3rem); }
-.block-call-to-action-content { max-width: 760px; }
-.block-call-to-action-content h2 { margin: 0 0 .75rem; color: var(--color-primary); font-size: clamp(1.6rem, 3.3vw, 2.5rem); }
-.block-call-to-action-content > p:last-child { margin: 0; color: var(--color-text-muted); }
-.block-call-to-action-actions { display: flex; flex-wrap: wrap; gap: .8rem; flex-shrink: 0; }
-@media (max-width: 760px) { .block-call-to-action-container { flex-direction: column; align-items: flex-start; } .block-call-to-action-actions { width: 100%; } }
+/* Call-to-action and quotation panels — inverse surface in both themes. */
+.cta-section {
+    padding-block: var(--section-space);
+}
+
+.cta-panel {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    gap: var(--space-6);
+    padding: clamp(2rem, 1.25rem + 3vw, 4rem);
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--gradient-inverse);
+    color: var(--color-inverse-text);
+    box-shadow: var(--shadow-lg);
+}
+
+.cta-panel::before {
+    content: "";
+    position: absolute;
+    inset-inline-end: -120px;
+    inset-block-start: -160px;
+    z-index: -1;
+    inline-size: 420px;
+    aspect-ratio: 1;
+    border: 1px solid rgb(126 166 255 / 30%);
+    border-radius: 50%;
+    box-shadow: inset 0 0 90px rgb(37 99 235 / 35%);
+}
+
+.cta-panel::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 3px;
+    background: var(--gradient-spectrum);
+}
+
+@media (min-width: 900px) {
+    .cta-panel {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+}
+
+.cta-panel__title {
+    color: var(--color-inverse-heading);
+    font-size: var(--text-3xl);
+}
+
+.cta-panel__lead {
+    max-width: 60ch;
+    margin-block-start: var(--space-3);
+    color: var(--color-inverse-text);
+    font-size: var(--text-lg);
+}
+
+.cta-panel__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.cta-panel :focus-visible {
+    outline-color: #a3c0ff;
+}

@@ -1,7 +1,56 @@
-{% extends "base.html" %}
+{% extends "pages/standard_page.html" %}
+{% load i18n %}
+
+{% block body_class %}template-contact-page{% endblock %}
 
 {% block content %}
-    <article class="page page-contact">
-        <h1>{{ page.title }}</h1>
+    <article class="page page--contact">
+        {% trans "Get in touch" as contact_eyebrow %}
+        {% include "includes/page_hero.html" with title=page.title description=page.search_description eyebrow=contact_eyebrow %}
+
+        <section class="section" aria-labelledby="contact-details-heading">
+            <div class="container">
+                <h2 class="visually-hidden" id="contact-details-heading">{% trans "Contact details" %}</h2>
+                <ul class="contact-cards" role="list">
+                    {% if localized_site.telephone or localized_site.mobile_phone %}
+                        <li class="contact-card">
+                            <span class="contact-card__icon">{% include "includes/icon.html" with name="phone" %}</span>
+                            <h3 class="contact-card__title">{% trans "Phone" %}</h3>
+                            {% if localized_site.telephone %}<p><a href="tel:{{ localized_site.telephone }}" dir="ltr">{{ localized_site.telephone }}</a></p>{% endif %}
+                            {% if localized_site.mobile_phone %}<p><a href="tel:{{ localized_site.mobile_phone }}" dir="ltr">{{ localized_site.mobile_phone }}</a></p>{% endif %}
+                        </li>
+                    {% endif %}
+                    {% if localized_site.email %}
+                        <li class="contact-card">
+                            <span class="contact-card__icon">{% include "includes/icon.html" with name="mail" %}</span>
+                            <h3 class="contact-card__title">{% trans "Email" %}</h3>
+                            <p><a href="mailto:{{ localized_site.email }}" dir="ltr">{{ localized_site.email }}</a></p>
+                            {% if localized_site.quotation_email and localized_site.quotation_email != localized_site.email %}
+                                <p class="contact-card__note">{% trans "Quotations" %}: <a href="mailto:{{ localized_site.quotation_email }}" dir="ltr">{{ localized_site.quotation_email }}</a></p>
+                            {% endif %}
+                        </li>
+                    {% endif %}
+                    {% if localized_site.address %}
+                        <li class="contact-card">
+                            <span class="contact-card__icon">{% include "includes/icon.html" with name="map-pin" %}</span>
+                            <h3 class="contact-card__title">{% trans "Address" %}</h3>
+                            <address dir="auto">{{ localized_site.address|linebreaksbr }}</address>
+                            {% if localized_site.map_url %}
+                                <p><a class="link-arrow" href="{{ localized_site.map_url }}" target="_blank" rel="noopener noreferrer">{% trans "View on map" %}{% include "includes/icon.html" with name="external" %}</a></p>
+                            {% endif %}
+                        </li>
+                    {% endif %}
+                    {% if localized_site.working_hours %}
+                        <li class="contact-card">
+                            <span class="contact-card__icon">{% include "includes/icon.html" with name="clock" %}</span>
+                            <h3 class="contact-card__title">{% trans "Working hours" %}</h3>
+                            <p dir="auto">{{ localized_site.working_hours }}</p>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </section>
+
+        {% include "includes/streamfield.html" %}
     </article>
 {% endblock %}

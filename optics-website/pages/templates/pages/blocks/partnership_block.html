@@ -1,21 +1,7 @@
-{% load wagtailimages_tags %}
-
-<section class="block-partnership section">
+{% load wagtailimages_tags i18n %}
+<section class="section section--alt logo-band">
     <div class="container">
-        <header class="block-section-header">
-            <h2>{{ value.heading }}</h2>
-            {% if value.introduction %}<p>{{ value.introduction }}</p>{% endif %}
-        </header>
+        {% include "includes/section_header.html" with heading=value.heading introduction=value.introduction %}
     </div>
-    <div class="block-logo-marquee" data-logo-marquee aria-label="Partner logos">
-        <div class="block-logo-marquee-track">
-            {% for partner in value.partners %}
-                <div class="block-logo-marquee-item" title="{{ partner.name }}">
-                    {% if partner.website_url %}<a href="{{ partner.website_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ partner.name }}">{% endif %}
-                    {% image partner.logo max-500x220 alt=partner.name class="block-partnership-logo" %}
-                    {% if partner.website_url %}</a>{% endif %}
-                </div>
-            {% endfor %}
-        </div>
-    </div>
+    {% include "pages/blocks/includes/logo_marquee.html" with logos=value.partners label=value.heading %}
 </section>

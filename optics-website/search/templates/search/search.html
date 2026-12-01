@@ -1,39 +1,77 @@
 {% extends "base.html" %}
-{% load static wagtailcore_tags %}
+{% load i18n static wagtailimages_tags %}
 
-{% block body_class %}template-searchresults{% endblock %}
-
-{% block title %}Search{% endblock %}
+{% block body_class %}template-search{% endblock %}
+{% block title %}{% if search_query %}{% blocktrans trimmed with query=search_query %}Search: {{ query }}{% endblocktrans %}{% else %}{% trans "Search" %}{% endif %}{% endblock %}
 {% block robots %}noindex, follow{% endblock %}
 
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/pages/search.css' %}">
+{% endblock %}
+
 {% block content %}
-<h1>Search</h1>
+    <header class="page-hero page-hero--compact">
+        <div class="page-hero__pattern" aria-hidden="true"></div>
+        <div class="container page-hero__inner">
+            <h1 class="page-hero__title">{% trans "Search" %}</h1>
+            <form class="search-form" action="{% url 'search' %}" method="get" role="search">
+                <label class="visually-hidden" for="search-page-input">{% trans "Search products and pages" %}</label>
+                {% include "includes/icon.html" with name="search" class="search-form__icon" %}
+                <input class="search-form__input" id="search-page-input" type="search" name="query" value="{{ search_query }}"
+                       placeholder="{% trans 'Search by product name, SKU or keyword…' %}" autocomplete="off">
+                <button class="button button--primary" type="submit">{% trans "Search" %}</button>
+            </form>
+        </div>
+    </header>
 
-<form action="{% url 'search' %}" method="get">
-    <input type="text" name="query"{% if search_query %} value="{{ search_query }}"{% endif %}>
-    <input type="submit" value="Search" class="button">
-</form>
+    <section class="section section--tight">
+        <div class="container container--narrow">
+            {% if search_query %}
+                <p class="search-summary" aria-live="polite">
+                    {% blocktrans trimmed count counter=search_results.paginator.count with query=search_query %}
+                        {{ counter }} result for “{{ query }}”
+                    {% plural %}
+                        {{ counter }} results for “{{ query }}”
+                    {% endblocktrans %}
+                </p>
 
-{% if search_results %}
-<ul>
-    {% for result in search_results %}
-    <li>
-        <h4><a href="{% pageurl result %}">{{ result }}</a></h4>
-        {% if result.search_description %}
-        {{ result.search_description }}
-        {% endif %}
-    </li>
-    {% endfor %}
-</ul>
-
-{% if search_results.has_previous %}
-<a href="{% url 'search' %}?query={{ search_query|urlencode }}&amp;page={{ search_results.previous_page_number }}">Previous</a>
-{% endif %}
-
-{% if search_results.has_next %}
-<a href="{% url 'search' %}?query={{ search_query|urlencode }}&amp;page={{ search_results.next_page_number }}">Next</a>
-{% endif %}
-{% elif search_query %}
-No results found
-{% endif %}
+                {% if search_results %}
+                    <ol class="search-results" role="list">
+                        {% for result in search_results %}
+                            <li class="search-result">
+                                <div class="search-result__media" aria-hidden="true">
+                                    {% if result.image %}
+                                        {% image result.image fill-160x160 loading="lazy" alt="" %}
+                                    {% elif result.kind == "product" %}
+                                        {% include "includes/icon.html" with name="image" %}
+                                    {% else %}
+                                        {% include "includes/icon.html" with name="grid" %}
+                                    {% endif %}
+                                </div>
+                                <div class="search-result__body">
+                                    <p class="search-result__kind">
+                                        {% if result.kind == "product" %}{% trans "Product" %} · <span dir="ltr">{{ result.sku }}</span>{% else %}{% trans "Page" %}{% endif %}
+                                    </p>
+                                    <h2 class="search-result__title" dir="auto"><a href="{{ result.url }}">{{ result.title }}</a></h2>
+                                    {% if result.description %}<p class="search-result__text" dir="auto">{{ result.description|truncatechars:200 }}</p>{% endif %}
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                    {% include "includes/pagination.html" with page_obj=search_results %}
+                {% else %}
+                    <div class="empty-state">
+                        {% include "includes/icon.html" with name="search" %}
+                        <p>{% trans "No results found. Try a different keyword or browse the catalog." %}</p>
+                        <a class="button button--outline" href="{{ catalog_url }}">{% trans "Browse the full catalog" %}</a>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="empty-state">
+                    {% include "includes/icon.html" with name="search" %}
+                    <p>{% trans "Enter a product name, SKU or keyword to search." %}</p>
+                </div>
+            {% endif %}
+        </div>
+    </section>
 {% endblock %}

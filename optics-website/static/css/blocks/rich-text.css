@@ -1,9 +1,0 @@
-.block-rich-text-content { max-width: 78ch; margin-inline: auto; }
-.block-rich-text-content > * + * { margin-block-start: 1.15em; }
-.block-rich-text-content h2, .block-rich-text-content h3 { margin-block: 1.6em .65em; color: var(--color-primary); }
-.block-rich-text-content h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); }
-.block-rich-text-content h3 { font-size: clamp(1.25rem, 2.5vw, 1.65rem); }
-.block-rich-text-content ul, .block-rich-text-content ol { padding-inline-start: 1.5rem; }
-.block-rich-text-content li + li { margin-block-start: .45rem; }
-.block-rich-text-content img { max-width: 100%; height: auto; }
-.block-rich-text-content a { color: var(--color-secondary); text-decoration: underline; text-underline-offset: .2em; }

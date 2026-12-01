@@ -1,0 +1,16 @@
+{% load i18n %}
+{# Usage: {% include "includes/breadcrumbs.html" with crumbs=breadcrumbs %} where each crumb = {name, url}; the last crumb is the current page. #}
+<nav class="breadcrumbs" aria-label="{% trans 'Breadcrumb' %}">
+    <ol role="list">
+        <li><a href="{{ home_url|default:'/' }}">{% trans "Home" %}</a></li>
+        {% for crumb in crumbs %}
+            <li>
+                {% if forloop.last or not crumb.url %}
+                    <span aria-current="page">{{ crumb.name }}</span>
+                {% else %}
+                    <a href="{{ crumb.url }}">{{ crumb.name }}</a>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+</nav>
