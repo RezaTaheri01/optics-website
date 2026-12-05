@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12 — Security and release hygiene follow-up
+
+* Replaced `eval()` in the PO parser with `ast.literal_eval()` so translation
+  catalogs are parsed as data rather than executable Python.
+* Made `X-Forwarded-Proto` trust opt-in for deployments behind a trusted proxy.
+* Made HSTS subdomain coverage configurable and disabled it by default.
+* Added `RUN_MIGRATIONS` and `RUN_COLLECTSTATIC` entrypoint switches while
+  preserving the existing enabled-by-default behavior.
+* Added logging to previously silent navigation, site-settings, and image URL
+  fallback paths.
+* Rewrote the root README as a concise GitHub landing page with setup, tests,
+  deployment, project status, and security guidance.
+* Excluded local environment secrets and generated Python cache files from
+  the cleaned source archive. Any credentials previously shared still need
+  to be rotated outside this repository.
+
 ## 2026-12 — Audit, redesign and cleanup pass
 
 Scope: full redesign of the public site (home, catalog index, main category,

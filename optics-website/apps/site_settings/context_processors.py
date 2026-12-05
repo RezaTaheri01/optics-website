@@ -1,7 +1,11 @@
+import logging
+
 from django.urls import NoReverseMatch, reverse
 
 from apps.core.i18n import current_language, localized
 from apps.core.seo import image_url, safe_json
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_COMPANY_NAME = "Optics Company"
 
@@ -11,6 +15,7 @@ def _page_url(page):
     try:
         return page.localized.url
     except Exception:
+        logger.exception("Could not resolve localized URL for page %s", getattr(page, "pk", None))
         return None
 
 
@@ -104,6 +109,7 @@ def site_navigation(request):
         try:
             settings = SiteSettings.for_request(request)
         except Exception:
+            logger.exception("Could not load site settings for request %s", request.path)
             settings = None
 
     if not settings:

@@ -9,6 +9,7 @@ Reports:
 
 Usage: python scripts/i18n_audit.py [project_root]
 """
+import ast
 import re
 import sys
 from html.parser import HTMLParser
@@ -102,14 +103,14 @@ def parse_po(path):
         if line.startswith("#,") and "fuzzy" in line:
             fuzzy = True
         elif line.startswith("msgid "):
-            flush(); msgid, msgstr, state = eval(line[6:]), "", "id"
+            flush(); msgid, msgstr, state = ast.literal_eval(line[6:]), "", "id"
         elif line.startswith("msgid_plural"):
             state = "plural"
         elif line.startswith("msgstr"):
-            state = "str"; msgstr += eval(line.split(" ", 1)[1])
+            state = "str"; msgstr += ast.literal_eval(line.split(" ", 1)[1])
         elif line.startswith('"'):
-            if state == "id": msgid += eval(line)
-            elif state == "str": msgstr += eval(line)
+            if state == "id": msgid += ast.literal_eval(line)
+            elif state == "str": msgstr += ast.literal_eval(line)
         elif not line:
             flush(); msgid, msgstr, fuzzy, state = None, None, False, None
     return entries

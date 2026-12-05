@@ -1,8 +1,11 @@
 """SEO helpers shared by views and context processors."""
 
 import json
+import logging
 
 from django.utils.safestring import mark_safe
+
+logger = logging.getLogger(__name__)
 
 
 def safe_json(value):
@@ -21,10 +24,12 @@ def image_url(image, spec="width-1200"):
         return ""
     try:
         return image.get_rendition(spec).url
-    except Exception:  # Missing source file, unsupported format, storage error.
+    except Exception:
+        logger.warning("Could not generate Wagtail image rendition; trying original file URL", exc_info=True)
         try:
             return image.file.url
         except Exception:
+            logger.warning("Could not resolve original Wagtail image URL", exc_info=True)
             return ""
 
 
