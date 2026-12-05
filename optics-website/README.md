@@ -250,7 +250,7 @@ Some registered applications and planned workflows—including a full quote-requ
 
 The project roadmap was developed with the assistance of AI to help organize development phases, planned features, and implementation tasks. AI tools were also used during development and implementation.
 
-See the [project roadmap](roadmap/README.md) for planned features and development progress, and the [CHANGELOG](CHANGELOG.md) for implementation history.
+See the [PROJECT ROADMAP](roadmap/README.md) for planned features and development progress, and the [CHANGELOG](CHANGELOG.md) for implementation history.
 
 ## Security notes
 
@@ -267,4 +267,4 @@ See the [project roadmap](roadmap/README.md) for planned features and developmen
 
 This project is licensed under the **MIT License**.
 
-See the [`LICENSE`](LICENSE) file for the full license text.
+See the [`LICENSE`](https://github.com/RezaTaheri01/optics-website/blob/main/LICENSE) file for the full license text.
