@@ -38,9 +38,9 @@ The website is a product catalog and company website, not an e-commerce platform
 
 ## Documentation
 
-For technical information, setup instructions, environment configuration, testing, Docker deployment, and security considerations, see **[TECHNICAL_README.md](https://github.com/RezaTaheri01/optics-website/blob/main/optics-website/README.md)**.
+For technical information, setup instructions, environment configuration, testing, Docker deployment, and security considerations, see **[TECHNICAL README](https://github.com/RezaTaheri01/optics-website/blob/main/optics-website/README.md)**.
 
-For planned features and development progress, see the [project roadmap](https://github.com/RezaTaheri01/optics-website/blob/main/roadmap/README.md).
+For planned features and development progress, see the [PROJECT ROADMAP](https://github.com/RezaTaheri01/optics-website/blob/main/roadmap/README.md).
 
 For implementation history, see [CHANGELOG.md](https://github.com/RezaTaheri01/optics-website/blob/main/optics-website/CHANGELOG.md).
 
